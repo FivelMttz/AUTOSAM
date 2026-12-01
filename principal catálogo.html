@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUTOS AM - Catálogo Revista Automotriz de Colección</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts Retro Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Roboto+Condensed:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --paper-bg: #f5f0e6;
+            --paper-dark: #ebe2d3;
+            --crimson-red: #ba1218;
+            --vintage-black: #1a1a1a;
+            --badge-yellow: #f1b32d;
+            --dealer-blue: #11385b;
+        }
+
+        body {
+            background-color: #23201d;
+            background-image: radial-gradient(#3a3530 1px, transparent 0);
+            background-size: 24px 24px;
+            font-family: 'Roboto Condensed', sans-serif;
+            color: var(--vintage-black);
+            scroll-behavior: smooth;
+        }
+
+        /* Paper texture & Magazine page effect */
+        .magazine-page {
+            background-color: var(--paper-bg);
+            background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 0);
+            background-size: 10px 10px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.4);
+            border: 1px solid #d4c7b2;
+            position: relative;
+        }
+
+        .magazine-page::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            box-shadow: inset 0 0 35px rgba(120, 85, 35, 0.12);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* Vintage Headlines & Typography */
+        .font-masthead { font-family: 'Bebas Neue', cursive; letter-spacing: 1.5px; }
+        .font-headline { font-family: 'Oswald', 'Playfair Display', serif; }
+        .font-mono-spec { font-family: 'Courier Prime', monospace; }
+
+        .text-crimson { color: var(--crimson-red); }
+        .bg-crimson { background-color: var(--crimson-red); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--paper-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--crimson-red); }
+
+        /* Hotspot callout */
+        .callout-box {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid var(--crimson-red);
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body class="py-2 px-2 sm:px-4 md:px-8 min-h-screen pb-24">
+
+    <!-- TOP FIXED DEALERSHIP NAVBAR -->
+    <header class="sticky top-2 z-40 max-w-7xl mx-auto mb-4">
+        <div class="flex flex-wrap justify-between items-center bg-neutral-900/95 text-amber-100 p-3 rounded shadow-2xl border border-neutral-700 backdrop-blur-md gap-3">
+            <a href="#section-cover" class="flex items-center space-x-2">
+                <span class="bg-red-700 text-white font-extrabold px-2.5 py-1 rounded text-sm tracking-wider flex items-center">
+                    <i class="fa-solid fa-car-side mr-2"></i> AUTOS AM
+                </span>
+                <span class="text-xs text-amber-300 font-mono hidden sm:inline">| REVISTA & SHOWROOM</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-6 text-xs font-bold uppercase tracking-wider">
+                <a href="#section-cover" class="hover:text-amber-400 transition"><i class="fa-solid fa-book-open mr-1"></i> Portada</a>
+                <a href="#section-filters" class="hover:text-amber-400 transition"><i class="fa-solid fa-sliders mr-1"></i> Búsqueda & Filtros</a>
+                <a href="#section-catalog" class="hover:text-amber-400 transition"><i class="fa-solid fa-grip mr-1"></i> Catálogo</a>
+                <a href="#section-compare" class="hover:text-amber-400 transition"><i class="fa-solid fa-scale-balanced mr-1"></i> Supercomparativa</a>
+                <a href="#section-contact" class="hover:text-amber-400 transition"><i class="fa-solid fa-calendar-check mr-1"></i> Citas / Contacto</a>
+            </nav>
+
+            <!-- Quick Action Counters -->
+            <div class="flex items-center space-x-2">
+                <button onclick="toggleGarageDrawer()" class="px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 rounded text-xs text-amber-300 font-mono flex items-center transition">
+                    <i class="fa-solid fa-heart text-red-500 mr-1.5"></i> Garaje (<span id="garage-count">0</span>)
+                </button>
+                <button onclick="scrollToCompareSection()" class="px-2.5 py-1.5 bg-red-700 hover:bg-red-600 rounded text-xs text-white font-bold uppercase flex items-center transition shadow">
+                    <i class="fa-solid fa-scale-balanced mr-1.5"></i> Comparar (<span id="compare-count">0</span>)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto space-y-10">
+
+        <!-- SECTION 1: COVER & HERO -->
+        <section id="section-cover" class="magazine-page rounded p-4 sm:p-6 md:p-8">
+            <div class="border-b-4 border-black pb-4 mb-6">
+                <!-- Magazine Masthead Bar -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b-2 border-black pb-2 mb-3 gap-2">
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider text-neutral-800">
+                        <span class="bg-black text-white px-2 py-0.5">EDICIÓN DE COLECCIÓN #1988</span>
+                        <span>•</span>
+                        <span>PRECIO CATÁLOGO: $2.50 USD</span>
+                        <span>•</span>
+                        <span class="text-red-700">AUTOS AM SELECCIÓN VERIFICADA</span>
+                    </div>
+
+                    <div class="flex items-center space-x-2 bg-white px-3 py-1 border border-neutral-400 shadow-sm">
+                        <div class="text-[9px] leading-tight font-mono text-right">
+                            <div class="font-bold text-black">REGISTRO DE INVENTARIO</div>
+                            <div class="text-neutral-600">EDICIÓN AUTOMOTRIZ AM</div>
+                        </div>
+                        <i class="fa-solid fa-barcode text-2xl text-neutral-900"></i>
+                    </div>
+                </div>
+
+                <div class="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
+                    <div>
+                        <h1 class="font-masthead text-7xl sm:text-8xl md:text-9xl text-crimson leading-none tracking-tight select-none">
+                            AUTOS AM
+                        </h1>
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-neutral-800 font-mono -mt-1">
+                            REVISTA Y CATÁLOGO EXCLUSIVO DE AUTOMÓVILES CLÁSICOS Y DEPORTIVOS
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-400 border-2 border-black p-3 rounded shadow-md max-w-xs">
+                        <span class="bg-black text-white text-[9px] font-mono px-2 py-0.5 font-bold uppercase block mb-1">CÓMO UTILIZAR ESTA EDICIÓN</span>
+                        <p class="text-xs font-bold text-neutral-900 leading-snug">
+                            Haz clic en cualquier vehículo para abrir su <strong>Ficha Técnica de Revista</strong> con fotos multángulo y evaluación de estado.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spotlight Featured Car Header -->
+            <div id="cover-spotlight" class="bg-gradient-to-r from-stone-900 to-neutral-800 text-white rounded p-4 sm:p-6 border-2 border-black relative overflow-hidden shadow-xl">
+                <!-- Dynamic Content via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 2: INTERACTIVE FILTERS & SEARCH -->
+        <section id="section-filters" class="magazine-page rounded p-4 sm:p-6 md:p-8">
+            <div class="border-b-2 border-black pb-3 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                <div>
+                    <h2 class="font-masthead text-4xl text-neutral-900 uppercase tracking-wide">
+                        <i class="fa-solid fa-sliders text-red-700 mr-2"></i> BÚSQUEDA Y FILTROS POR CARACTERÍSTICAS
+                    </h2>
+                    <p class="text-xs font-bold text-neutral-600 font-mono uppercase">
+                        Encuentra exactamente el auto que buscas filtrando por época, carrocería, transmisión o precio
+                    </p>
+                </div>
+                <div class="bg-red-700 text-white font-mono text-xs font-bold px-3 py-1.5 rounded shadow">
+                    <span id="filter-results-count">6</span> VEHÍCULOS ENCONTRADOS
+                </div>
+            </div>
+
+            <!-- Multi-filter Dashboard -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-amber-100/70 p-4 border border-stone-400 rounded">
+                <!-- Search Keyword -->
+                <div>
+                    <label class="block text-xs font-bold text-neutral-800 font-mono uppercase mb-1">Buscar por Palabra Clave:</label>
+                    <div class="relative">
+                        <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Ej. Porsche, Turbo, V8..." class="w-full bg-white border border-neutral-400 text-xs font-mono p-2 pr-8 rounded focus:outline-none focus:border-red-700 font-bold">
+                        <i class="fa-solid fa-magnifying-glass absolute right-2.5 top-2.5 text-neutral-500 text-xs"></i>
+                    </div>
+                </div>
+
+                <!-- Category/Body Filter -->
+                <div>
+                    <label class="block text-xs font-bold text-neutral-800 font-mono uppercase mb-1">Tipo de Carrocería:</label>
+                    <select id="filter-body" onchange="applyFilters()" class="w-full bg-white border border-neutral-400 text-xs font-mono p-2 rounded focus:outline-none focus:border-red-700 font-bold">
+                        <option value="all">Todas las Carrocerías</option>
+                        <option value="deportivo">Deportivo / Coupé</option>
+                        <option value="clasico">Clásico / Muscle</option>
+                        <option value="suv-berlina">Berlina / Sedán</option>
+                        <option value="economico">Hatchback / Económico</option>
+                    </select>
+                </div>
+
+                <!-- Transmission Filter -->
+                <div>
+                    <label class="block text-xs font-bold text-neutral-800 font-mono uppercase mb-1">Transmisión:</label>
+                    <select id="filter-trans" onchange="applyFilters()" class="w-full bg-white border border-neutral-400 text-xs font-mono p-2 rounded focus:outline-none focus:border-red-700 font-bold">
+                        <option value="all">Todas las Transmisiones</option>
+                        <option value="manual">Manual</option>
+                        <option value="automatica">Automática</option>
+                    </select>
+                </div>
+
+                <!-- Max Price Filter -->
+                <div>
+                    <label class="block text-xs font-bold text-neutral-800 font-mono uppercase mb-1">
+                        Precio Máximo: <span id="price-value-display" class="text-red-700">$70,000 USD</span>
+                    </label>
+                    <input type="range" id="filter-price" min="5000" max="70000" step="2500" value="70000" oninput="updatePriceLabel(); applyFilters();" class="w-full accent-red-700 mt-2">
+                </div>
+            </div>
+
+            <!-- Sorting & Quick Actions Bar -->
+            <div class="flex flex-wrap justify-between items-center mt-4 pt-3 border-t border-stone-300 text-xs font-mono gap-3">
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-neutral-700 uppercase">Ordenar por:</span>
+                    <select id="filter-sort" onchange="applyFilters()" class="bg-white border border-neutral-400 p-1.5 rounded focus:outline-none focus:border-red-700 font-bold">
+                        <option value="featured">Destacados AUTOS AM</option>
+                        <option value="price-asc">Precio: Menor a Mayor</option>
+                        <option value="price-desc">Precio: Mayor a Menor</option>
+                        <option value="year-desc">Año: Más Reciente</option>
+                        <option value="year-asc">Año: Más Clásico</option>
+                    </select>
+                </div>
+
+                <button onclick="resetFilters()" class="bg-stone-300 hover:bg-stone-400 text-black px-3 py-1.5 rounded font-bold uppercase transition flex items-center">
+                    <i class="fa-solid fa-arrow-rotate-left mr-1.5"></i> Restablecer Filtros
+                </button>
+            </div>
+        </section>
+
+        <!-- SECTION 3: CATALOG GRID -->
+        <section id="section-catalog" class="magazine-page rounded p-4 sm:p-6 md:p-8">
+            <div class="border-b-2 border-black pb-3 mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="font-masthead text-4xl text-neutral-900 uppercase tracking-wide">
+                        <i class="fa-solid fa-grip text-red-700 mr-2"></i> CATÁLOGO DE EXHIBICIÓN
+                    </h2>
+                    <p class="text-xs font-bold text-neutral-600 font-mono uppercase">
+                        Selección revisada y garantizada por el equipo especializado de AUTOS AM
+                    </p>
+                </div>
+            </div>
+
+            <!-- Grid Container -->
+            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically Populated via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: SUPERCOMPARATIVA (MAGAZINE COMPARISON TOOL) -->
+        <section id="section-compare" class="magazine-page rounded p-4 sm:p-6 md:p-8">
+            <div class="border-b-2 border-black pb-3 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                    <h2 class="font-masthead text-4xl text-neutral-900 uppercase tracking-wide">
+                        <i class="fa-solid fa-scale-balanced text-red-700 mr-2"></i> SUPERCOMPARATIVA EDITORIAL
+                    </h2>
+                    <p class="text-xs font-bold text-neutral-600 font-mono uppercase">
+                        Compara frente a frente la potencia, rendimiento y especificaciones de hasta 3 vehículos
+                    </p>
+                </div>
+                <button onclick="clearComparison()" class="text-xs font-mono font-bold bg-stone-300 hover:bg-stone-400 px-3 py-1.5 rounded uppercase">
+                    Limpiar Comparación
+                </button>
+            </div>
+
+            <div id="comparison-matrix" class="overflow-x-auto">
+                <!-- Dynamically Populated via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 5: CONTACT & TEST DRIVE APPOINTMENT -->
+        <section id="section-contact" class="magazine-page rounded p-4 sm:p-6 md:p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="border-b-2 border-black pb-2">
+                        <span class="bg-red-700 text-white font-extrabold text-[10px] px-2 py-0.5 uppercase tracking-wider">SHOWROOM & ASESORÍA</span>
+                        <h2 class="font-headline text-3xl font-bold uppercase text-neutral-900 mt-1">
+                            AGENDA TU PRUEBA DE MANEJO EN AUTOS AM
+                        </h2>
+                    </div>
+
+                    <p class="text-xs leading-relaxed text-neutral-800 font-mono">
+                        Contamos con taller propio de inspección y sala de exhibición privada. Déjanos tus datos para coordinar una cita con un especialista en vehículos clásicos y seminuevos.
+                    </p>
+
+                    <div class="bg-amber-100 p-4 border border-amber-300 rounded space-y-3 font-mono text-xs">
+                        <div class="flex items-center space-x-3 text-neutral-900">
+                            <i class="fa-solid fa-location-dot text-red-700 text-base"></i>
+                            <div>
+                                <strong>Showroom Principal:</strong>
+                                <div>Av. del Motor #1988, San Luis Potosí, México</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-3 text-neutral-900">
+                            <i class="fa-solid fa-phone text-red-700 text-base"></i>
+                            <div>
+                                <strong>Teléfono de Atención:</strong>
+                                <div>+52 (444) 812-3456</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-3 text-neutral-900">
+                            <i class="fa-brands fa-whatsapp text-green-700 text-lg"></i>
+                            <div>
+                                <strong>WhatsApp Inmediato:</strong>
+                                <a href="https://wa.me/" target="_blank" class="text-green-800 font-bold hover:underline">+52 (444) 987-6543</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointment Form -->
+                <div class="lg:col-span-6 bg-stone-100 p-5 rounded border-2 border-black shadow">
+                    <h3 class="font-headline text-xl font-bold uppercase text-neutral-900 border-b border-stone-400 pb-2 mb-3">
+                        FORMULARIO DE SOLICITUD DE CITA
+                    </h3>
+
+                    <form onsubmit="handleAppointmentSubmit(event)" class="space-y-3 font-mono text-xs">
+                        <div>
+                            <label class="block font-bold text-neutral-800 uppercase mb-1">Nombre Completo:</label>
+                            <input type="text" required placeholder="Ej. Roberto Gómez" class="w-full bg-white border border-neutral-400 p-2 rounded focus:outline-none focus:border-red-700">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-neutral-800 uppercase mb-1">Teléfono:</label>
+                                <input type="tel" required placeholder="+52 444 123 4567" class="w-full bg-white border border-neutral-400 p-2 rounded focus:outline-none focus:border-red-700">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-neutral-800 uppercase mb-1">Correo Electrónico:</label>
+                                <input type="email" required placeholder="roberto@ejemplo.com" class="w-full bg-white border border-neutral-400 p-2 rounded focus:outline-none focus:border-red-700">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-neutral-800 uppercase mb-1">Vehículo de Interés:</label>
+                            <select id="contact-car-select" class="w-full bg-white border border-neutral-400 p-2 rounded focus:outline-none focus:border-red-700 font-bold">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-neutral-800 uppercase mb-1">Comentario o Consulta:</label>
+                            <textarea rows="3" placeholder="¿Deseas consultar financiamiento o cotización especial?" class="w-full bg-white border border-neutral-400 p-2 rounded focus:outline-none focus:border-red-700"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-red-700 hover:bg-red-800 text-white font-black py-3 rounded uppercase tracking-wider text-sm transition shadow">
+                            <i class="fa-solid fa-paper-plane mr-2"></i> Confirmar Cita con AUTOS AM
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- EXPANDABLE MAGAZINE VEHICLE ARTICLE / SPEC OVERLAY MODAL -->
+    <div id="vehicle-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden z-50 overflow-y-auto p-2 sm:p-4 md:p-8">
+        <div class="max-w-6xl mx-auto magazine-page rounded p-4 sm:p-6 md:p-8 relative my-6">
+            
+            <!-- Close Modal Button -->
+            <button onclick="closeVehicleModal()" class="absolute top-4 right-4 bg-black text-white hover:bg-red-700 w-10 h-10 rounded-full flex items-center justify-center text-lg transition z-30">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Article Top Ribbon -->
+            <div class="border-b-2 border-black pb-2 mb-4 flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center space-x-2">
+                    <span id="modal-badge-status" class="bg-red-700 text-white font-extrabold text-xs px-2.5 py-0.5 uppercase tracking-wider">DISPONIBLE</span>
+                    <span id="modal-badge-cat" class="bg-black text-amber-300 font-bold text-xs px-2.5 py-0.5 uppercase tracking-wider">DEPORTIVO</span>
+                </div>
+                <div class="text-xs font-mono font-bold text-neutral-700">
+                    FICHA VERIFICADA • REVISTA AUTOS AM
+                </div>
+            </div>
+
+            <!-- Title and Price Row -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-4 border-red-800 pb-3 mb-6 gap-2">
+                <div>
+                    <h2 id="modal-title" class="font-headline text-3xl sm:text-4xl md:text-5xl font-black uppercase text-neutral-900 leading-none">
+                        PORSCHE 911 CARRERA TARGA
+                    </h2>
+                    <p id="modal-subtitle" class="text-xs font-mono font-bold text-neutral-600 mt-1">1988 • MOTOR 3.2L AIR-COOLED</p>
+                </div>
+                <div class="bg-red-700 text-white p-3 rounded border-2 border-black text-right self-start sm:self-center">
+                    <span class="text-[10px] font-mono block uppercase tracking-widest text-amber-300">PRECIO AUTOS AM</span>
+                    <span id="modal-price" class="text-2xl sm:text-3xl font-black font-mono leading-none">$48,500 USD</span>
+                </div>
+            </div>
+
+            <!-- Main Interactive Gallery & Spec Sheet Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- LEFT 7 COLS: Photo Gallery & Hotspots -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="relative bg-neutral-200 border-2 border-black rounded p-2 shadow-inner">
+                        <img id="modal-main-img" src="" class="w-full h-auto max-h-[380px] object-contain mx-auto filter drop-shadow-md transition duration-300">
+                        
+                        <!-- Dynamic Hotspots/Callouts -->
+                        <div id="modal-callouts-container"></div>
+                    </div>
+
+                    <!-- Thumbnails -->
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1 font-mono">
+                            <i class="fa-solid fa-camera text-red-700 mr-1"></i> Ángulos e Inspección de Detalles:
+                        </div>
+                        <div id="modal-thumbnails" class="grid grid-cols-5 gap-2"></div>
+                    </div>
+
+                    <!-- Editorial Notes -->
+                    <div class="bg-amber-100 p-3 border-l-4 border-red-700 text-xs leading-relaxed text-neutral-800 italic">
+                        <span class="font-bold uppercase text-red-800 not-italic block mb-0.5">RESEÑA DEL ESPECIALISTA AUTOS AM:</span>
+                        <p id="modal-description"></p>
+                    </div>
+                </div>
+
+                <!-- RIGHT 5 COLS: Exact Technical Spec Sheet -->
+                <div class="lg:col-span-5 bg-stone-100 border-2 border-black p-4 rounded space-y-3 font-mono-spec text-xs shadow-md">
+                    <div class="bg-crimson text-white p-2.5 -mx-4 -mt-4 mb-3 border-b-2 border-black flex justify-between items-center">
+                        <span class="font-masthead text-2xl uppercase">FICHA TÉCNICA OFICIAL</span>
+                        <i class="fa-solid fa-clipboard-check text-amber-300"></i>
+                    </div>
+
+                    <div class="border-b border-stone-300 pb-1.5">
+                        <span class="text-neutral-500 font-bold block text-[10px] uppercase">MARCA Y MODELO</span>
+                        <span id="spec-modal-model" class="font-bold text-sm text-black">Porsche 911 Carrera Targa</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 border-b border-stone-300 pb-1.5">
+                        <div>
+                            <span class="text-neutral-500 font-bold block text-[10px] uppercase">MOTOR</span>
+                            <span id="spec-modal-engine" class="font-bold text-neutral-900">3.2L 6 Cil.</span>
+                        </div>
+                        <div>
+                            <span class="text-neutral-500 font-bold block text-[10px] uppercase">POTENCIA</span>
+                            <span id="spec-modal-power" class="font-bold text-red-700">231 CV</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 border-b border-stone-300 pb-1.5">
+                        <div>
+                            <span class="text-neutral-500 font-bold block text-[10px] uppercase">TRANSMISIÓN</span>
+                            <span id="spec-modal-trans" class="font-bold text-neutral-900">Manual 5 Vel.</span>
+                        </div>
+                        <div>
+                            <span class="text-neutral-500 font-bold block text-[10px] uppercase">TRACCIÓN</span>
+                            <span id="spec-modal-drive" class="font-bold text-neutral-900">Trasera (RWD)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 border-b border-stone-300 pb-1.5">
+                        <div>
+                            <span class="text-neutral-500 font-bold block text-[10px] uppercase">KILOMETRAJE</span>
+                            <span id="spec-modal-km" class="font-bold text-neutral-900">84,000 km</span>
+                        </div>
+                        <div>
+                            <span class="text-neutral-500 font-bold block text-[10px] uppercase">ESTADO</span>
+                            <span id="spec-modal-condition" class="font-bold text-green-800">Excelente</span>
+                        </div>
+                    </div>
+
+                    <div class="border-b border-stone-300 pb-1.5">
+                        <span class="text-neutral-500 font-bold block text-[10px] uppercase">GARANTÍA Y DOCUMENTOS</span>
+                        <div class="text-neutral-800">Verificado por AUTOS AM • Documentación al día</div>
+                    </div>
+
+                    <!-- Action Buttons in Modal -->
+                    <div class="pt-2 flex flex-col gap-2">
+                        <button id="modal-btn-appointment" onclick="" class="bg-red-700 hover:bg-red-800 text-white font-extrabold py-2.5 px-3 rounded uppercase text-xs tracking-wider transition flex items-center justify-center">
+                            <i class="fa-solid fa-calendar-check mr-2"></i> Agendar Cita para este Vehículo
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="modal-btn-compare" onclick="" class="bg-neutral-800 hover:bg-neutral-900 text-amber-300 font-bold py-2 px-2 rounded uppercase text-[11px] transition text-center">
+                                <i class="fa-solid fa-scale-balanced mr-1"></i> Comparar
+                            </button>
+                            <button id="modal-btn-garage" onclick="" class="bg-amber-300 hover:bg-amber-400 text-black font-extrabold py-2 px-2 rounded uppercase text-[11px] transition text-center border border-amber-500">
+                                <i class="fa-solid fa-heart mr-1"></i> Favoritos
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FAVORITE GARAGE DRAWER -->
+    <div id="garage-drawer" class="fixed bottom-0 right-0 max-w-md w-full bg-neutral-900 border-t-4 border-amber-400 text-white shadow-2xl transition-transform transform translate-y-full z-50 duration-300 p-4">
+        <div class="flex justify-between items-center border-b border-neutral-700 pb-2 mb-3">
+            <h3 class="font-headline text-lg font-bold text-amber-400 flex items-center">
+                <i class="fa-solid fa-heart text-red-500 mr-2"></i> MI GARAJE VINTAGE
+            </h3>
+            <button onclick="toggleGarageDrawer()" class="text-neutral-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="garage-items" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+            <!-- Dynamically populated via JS -->
+        </div>
+    </div>
+
+    <script>
+        // AUTOS AM FULL VEHICLE INVENTORY DATABASE
+        const carsData = [
+            {
+                id: 'porsche-911-1988',
+                name: '1988 PORSCHE 911 CARRERA TARGA',
+                brand: 'Porsche',
+                year: 1988,
+                priceNum: 48500,
+                price: '$48,500 USD',
+                category: 'deportivo',
+                transType: 'manual',
+                status: 'DISPONIBLE',
+                badge: 'NUEVO INGRESO',
+                badgeColor: 'bg-red-700',
+                description: 'Ejemplar de colección en estado de conservación óptimo. Motor bóxer refrigerado por aire con caja G50 de 5 velocidades. Techo Targa desmontable y rines Fuchs originales.',
+                engine: '3.2L Bóxer 6 Cilindros',
+                power: '231 CV @ 5.900 rpm',
+                trans: 'Manual 5 Vel. (G50)',
+                drivetrain: 'Trasera (RWD)',
+                km: '84,000 km',
+                condition: 'Excelente / Inspeccionado',
+                chassis: 'Monocasco Targa Roof',
+                images: {
+                    main: 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1000&q=80',
+                    front: 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80',
+                    rear: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
+                    wheels: 'https://images.unsplash.com/photo-1611821064430-0d40291d0f0d?auto=format&fit=crop&w=800&q=80',
+                    interior: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80'
+                },
+                callouts: [
+                    { title: 'TECHO TARGA', text: 'Arco de aluminio cepillado original de fábrica', top: '25%', left: '48%' },
+                    { title: 'RINES FUCHS', text: 'Rines de aleación trébol Fuchs 16"', top: '65%', left: '28%' }
+                ]
+            },
+            {
+                id: 'ford-mustang-1967',
+                name: '1967 FORD MUSTANG FASTBACK',
+                brand: 'Ford',
+                year: 1967,
+                priceNum: 62000,
+                price: '$62,000 USD',
+                category: 'clasico',
+                transType: 'manual',
+                status: 'OFERTA DE LA SEMANA',
+                badge: 'OFERTA DESTACADA',
+                badgeColor: 'bg-amber-600',
+                description: 'Icónico muscle car americano restaurado a grado concurso. Motor V8 289ci Small Block, transmisión manual de 4 velocidades y pintura Wimbledon White.',
+                engine: '4.7L V8 289ci Small Block',
+                power: '225 CV @ 4.800 rpm',
+                trans: 'Manual 4 Velocidades',
+                drivetrain: 'Trasera (RWD)',
+                km: '45,200 km',
+                condition: 'Restaurado Grado Concurso',
+                chassis: 'Fastback Monocasco',
+                images: {
+                    main: 'https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=1000&q=80',
+                    front: 'https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=800&q=80',
+                    rear: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80',
+                    wheels: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
+                    interior: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80'
+                },
+                callouts: [
+                    { title: 'MOTOR V8 289ci', text: 'Restauración completa de época', top: '45%', left: '25%' }
+                ]
+            },
+            {
+                id: 'volvo-s60-2010',
+                name: '2010 VOLVO S60 T6 AWD',
+                brand: 'Volvo',
+                year: 2010,
+                priceNum: 12800,
+                price: '$12,800 USD',
+                category: 'suv-berlina',
+                transType: 'automatica',
+                status: 'DISPONIBLE',
+                badge: 'BERLINA SEGURA',
+                badgeColor: 'bg-blue-800',
+                description: 'Berlina ejecutiva escandinava. Motor turbo de 6 cilindros en línea y tracción permanente AWD para máxima estabilidad y seguridad.',
+                engine: '3.0L Turbo 6 Cilindros',
+                power: '304 CV @ 5.600 rpm',
+                trans: 'Automática 6 Vel. Geartronic',
+                drivetrain: 'Total (AWD)',
+                km: '112,000 km',
+                condition: 'Seminuevo / Un solo dueño',
+                chassis: 'Berlina 4 Puertas',
+                images: {
+                    main: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1000&q=80',
+                    front: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80',
+                    rear: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
+                    wheels: 'https://images.unsplash.com/photo-1611821064430-0d40291d0f0d?auto=format&fit=crop&w=800&q=80',
+                    interior: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80'
+                },
+                callouts: [
+                    { title: 'CITY SAFETY', text: 'Frenado automático de emergencia', top: '35%', left: '30%' }
+                ]
+            },
+            {
+                id: 'bmw-2002-1972',
+                name: '1972 BMW 2002 Tii',
+                brand: 'BMW',
+                year: 1972,
+                priceNum: 39000,
+                price: '$39,000 USD',
+                category: 'clasico',
+                transType: 'manual',
+                status: 'DISPONIBLE',
+                badge: 'JOYA VINTAGE',
+                badgeColor: 'bg-green-800',
+                description: 'El clásico precursor de la Serie 3. Inyección mecánica Kugelfischer original en excelente funcionamiento. Documentación histórica completa.',
+                engine: '2.0L 4 Cil. Inyección Mecánica',
+                power: '130 CV @ 5.800 rpm',
+                trans: 'Manual 4 Velocidades',
+                drivetrain: 'Trasera (RWD)',
+                km: '92,500 km',
+                condition: 'Clásico Certificado',
+                chassis: 'Coupé 2 Puertas',
+                images: {
+                    main: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=80',
+                    front: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80',
+                    rear: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=800&q=80',
+                    wheels: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=800&q=80',
+                    interior: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80'
+                },
+                callouts: [
+                    { title: 'INYECCIÓN KUGELFISCHER', text: 'Inyección mecánica de época', top: '50%', left: '20%' }
+                ]
+            },
+            {
+                id: 'mazda-rx7-1994',
+                name: '1994 MAZDA RX-7 FD3S',
+                brand: 'Mazda',
+                year: 1994,
+                priceNum: 54000,
+                price: '$54,000 USD',
+                category: 'deportivo',
+                transType: 'manual',
+                status: 'RESERVADO',
+                badge: '¡RESERVADO!',
+                badgeColor: 'bg-neutral-800',
+                description: 'Leyenda del automovilismo japonés con motor rotativo 13B bi-turbo secuencial. Unidad strictly original conservada sin modificaciones.',
+                engine: '1.3L Rotativo Wankel Bi-Turbo',
+                power: '255 CV @ 6.500 rpm',
+                trans: 'Manual 5 Velocidades',
+                drivetrain: 'Trasera (RWD)',
+                km: '68,000 km',
+                condition: 'Colección 100% Original',
+                chassis: 'Coupé Ligero JDM',
+                images: {
+                    main: 'https://images.unsplash.com/photo-1541348263662-e082662d82da?auto=format&fit=crop&w=1000&q=80',
+                    front: 'https://images.unsplash.com/photo-1541348263662-e082662d82da?auto=format&fit=crop&w=800&q=80',
+                    rear: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=800&q=80',
+                    wheels: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
+                    interior: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80'
+                },
+                callouts: [
+                    { title: 'MOTOR ROTATIVO 13B', text: 'Bi-turbo secuencial de fábrica', top: '40%', left: '25%' }
+                ]
+            },
+            {
+                id: 'vw-golf-gti-1991',
+                name: '1991 VOLKSWAGEN GOLF GTI MK2',
+                brand: 'Volkswagen',
+                year: 1991,
+                priceNum: 9500,
+                price: '$9,500 USD',
+                category: 'economico',
+                transType: 'manual',
+                status: 'DISPONIBLE',
+                badge: 'OPCIÓN ECONÓMICA',
+                badgeColor: 'bg-emerald-800',
+                description: 'El hothatch de referencia. Motor 8V ágil y confiable con tapicería tartán clásica e interior impecable.',
+                engine: '1.8L 4 Cilindros 8V',
+                power: '112 CV @ 5.500 rpm',
+                trans: 'Manual 5 Velocidades',
+                drivetrain: 'Delantera (FWD)',
+                km: '135,000 km',
+                condition: 'Muy Bueno / Revisado',
+                chassis: 'Hatchback 3 Puertas',
+                images: {
+                    main: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1000&q=80',
+                    front: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80',
+                    rear: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
+                    wheels: 'https://images.unsplash.com/photo-1611821064430-0d40291d0f0d?auto=format&fit=crop&w=800&q=80',
+                    interior: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80'
+                },
+                callouts: [
+                    { title: 'INTERIOR TARTÁN', text: 'Tapicería icónica GTI conservada', top: '55%', left: '50%' }
+                ]
+            }
+        ];
+
+        // Global State
+        let currentFilteredCars = [...carsData];
+        let garageList = [];
+        let compareList = ['porsche-911-1988', 'ford-mustang-1967'];
+
+        // Init App
+        window.onload = function() {
+            renderSpotlightCover(carsData[0]);
+            applyFilters();
+            renderComparisonMatrix();
+            populateContactVehicleSelect();
+        };
+
+        // Render Spotlight Hero
+        function renderSpotlightCover(car) {
+            const spotlight = document.getElementById('cover-spotlight');
+            spotlight.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+                    <div class="lg:col-span-7">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="bg-amber-400 text-black font-extrabold text-xs px-2.5 py-0.5 uppercase tracking-wider">PORTADA DEL MES</span>
+                            <span class="bg-red-700 text-white font-bold text-xs px-2.5 py-0.5 uppercase">${car.badge}</span>
+                        </div>
+                        <h2 class="font-headline text-3xl sm:text-5xl font-black uppercase text-amber-300 leading-tight">
+                            ${car.name}
+                        </h2>
+                        <p class="text-xs sm:text-sm text-stone-300 font-mono mt-2 leading-relaxed line-clamp-3">
+                            ${car.description}
+                        </p>
+                        <div class="mt-4 flex flex-wrap items-center gap-3">
+                            <button onclick="openVehicleModal('${car.id}')" class="bg-red-700 hover:bg-red-600 text-white font-black text-xs px-4 py-2.5 rounded uppercase tracking-wider transition shadow">
+                                <i class="fa-solid fa-book-open mr-2"></i> Abrir Ficha Técnica Completa
+                            </button>
+                            <span class="text-2xl font-mono font-black text-amber-400">${car.price}</span>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5">
+                        <img src="${car.images.main}" alt="${car.name}" class="w-full h-56 object-contain filter drop-shadow-2xl">
+                    </div>
+                </div>
+            `;
+        }
+
+        // Apply Multi-filters
+        function applyFilters() {
+            const query = document.getElementById('filter-search').value.toLowerCase();
+            const body = document.getElementById('filter-body').value;
+            const trans = document.getElementById('filter-trans').value;
+            const maxPrice = parseFloat(document.getElementById('filter-price').value);
+            const sort = document.getElementById('filter-sort').value;
+
+            currentFilteredCars = carsData.filter(car => {
+                const matchesSearch = car.name.toLowerCase().includes(query) || car.brand.toLowerCase().includes(query) || car.engine.toLowerCase().includes(query);
+                const matchesBody = body === 'all' || car.category === body;
+                const matchesTrans = trans === 'all' || car.transType === trans;
+                const matchesPrice = car.priceNum <= maxPrice;
+                return matchesSearch && matchesBody && matchesTrans && matchesPrice;
+            });
+
+            // Sorting
+            if (sort === 'price-asc') currentFilteredCars.sort((a, b) => a.priceNum - b.priceNum);
+            else if (sort === 'price-desc') currentFilteredCars.sort((a, b) => b.priceNum - a.priceNum);
+            else if (sort === 'year-desc') currentFilteredCars.sort((a, b) => b.year - a.year);
+            else if (sort === 'year-asc') currentFilteredCars.sort((a, b) => a.year - b.year);
+
+            document.getElementById('filter-results-count').innerText = currentFilteredCars.length;
+            renderCatalogGrid(currentFilteredCars);
+        }
+
+        function updatePriceLabel() {
+            const val = document.getElementById('filter-price').value;
+            document.getElementById('price-value-display').innerText = `$${parseInt(val).toLocaleString()} USD`;
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-body').value = 'all';
+            document.getElementById('filter-trans').value = 'all';
+            document.getElementById('filter-price').value = '70000';
+            document.getElementById('filter-sort').value = 'featured';
+            updatePriceLabel();
+            applyFilters();
+        }
+
+        // Render Catalog Grid
+        function renderCatalogGrid(cars) {
+            const grid = document.getElementById('catalog-grid');
+            if (cars.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 font-mono text-neutral-600 bg-amber-50 border border-stone-300 rounded">No se encontraron vehículos con los filtros seleccionados.</div>`;
+                return;
+            }
+
+            grid.innerHTML = cars.map(car => {
+                const isFavorite = garageList.includes(car.id);
+                const isCompared = compareList.includes(car.id);
+
+                return `
+                <div class="bg-amber-50/90 border-2 border-neutral-800 rounded-sm overflow-hidden shadow-md hover:shadow-2xl transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <!-- Header Bar -->
+                        <div class="p-2.5 border-b border-neutral-300 flex justify-between items-center bg-stone-200">
+                            <span class="${car.badgeColor} text-white font-extrabold text-[10px] px-2 py-0.5 uppercase tracking-wider">
+                                ${car.badge}
+                            </span>
+                            <span class="font-mono text-xs font-black text-red-700">${car.price}</span>
+                        </div>
+
+                        <!-- Image -->
+                        <div class="relative overflow-hidden h-48 bg-stone-200 cursor-pointer" onclick="openVehicleModal('${car.id}')">
+                            <img src="${car.images.main}" alt="${car.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute bottom-2 left-2 bg-black/80 text-amber-300 font-mono text-[10px] px-2 py-0.5 font-bold">
+                                ${car.year} | ${car.km}
+                            </div>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="p-4">
+                            <h3 onclick="openVehicleModal('${car.id}')" class="font-headline text-lg font-bold text-neutral-900 leading-snug group-hover:text-red-700 transition cursor-pointer">
+                                ${car.name}
+                            </h3>
+                            <p class="text-xs text-neutral-600 italic mt-1 line-clamp-2">
+                                ${car.description}
+                            </p>
+
+                            <!-- Specs Preview Box -->
+                            <div class="mt-3 pt-2 border-t border-dashed border-stone-400 grid grid-cols-2 gap-1 text-[11px] font-mono">
+                                <div><span class="text-neutral-500">MOTOR:</span> <strong class="text-black">${car.engine.split(' ')[0]}</strong></div>
+                                <div><span class="text-neutral-500">POTENCIA:</span> <strong class="text-red-700">${car.power.split('@')[0]}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Actions -->
+                    <div class="p-3 bg-stone-100 border-t border-neutral-300 flex items-center justify-between gap-2">
+                        <button onclick="openVehicleModal('${car.id}')" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-extrabold text-xs py-2 rounded transition uppercase tracking-wider text-center shadow">
+                            <i class="fa-solid fa-eye mr-1"></i> Ver Ficha
+                        </button>
+                        <button onclick="toggleCompare('${car.id}')" class="px-2.5 py-2 ${isCompared ? 'bg-neutral-900 text-amber-300' : 'bg-stone-300 text-neutral-800 hover:bg-stone-400'} rounded font-mono text-xs font-bold transition" title="Comparar">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </button>
+                        <button onclick="toggleGarage('${car.id}')" class="px-2.5 py-2 ${isFavorite ? 'bg-red-700 text-white' : 'bg-stone-300 text-neutral-800 hover:bg-stone-400'} rounded font-mono text-xs font-bold transition" title="Guardar">
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Modal Vehicle Detail Sheet Handler
+        function openVehicleModal(id) {
+            const car = carsData.find(c => c.id === id);
+            if (!car) return;
+
+            document.getElementById('modal-title').innerText = car.name;
+            document.getElementById('modal-subtitle').innerText = `${car.year} • ${car.engine}`;
+            document.getElementById('modal-price').innerText = car.price;
+            document.getElementById('modal-description').innerText = car.description;
+            document.getElementById('modal-badge-status').innerText = car.status;
+            document.getElementById('modal-badge-cat').innerText = car.category.toUpperCase();
+
+            // Image and Callouts
+            document.getElementById('modal-main-img').src = car.images.main;
+
+            const calloutContainer = document.getElementById('modal-callouts-container');
+            calloutContainer.innerHTML = (car.callouts || []).map(callout => `
+                <div class="absolute hidden sm:block" style="top: ${callout.top}; left: ${callout.left};">
+                    <div class="relative group/callout">
+                        <span class="flex h-3.5 w-3.5 relative">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-700 border border-white"></span>
+                        </span>
+                        <div class="callout-box absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 rounded text-[11px] font-sans z-30 pointer-events-none">
+                            <span class="font-bold text-red-800 block uppercase">${callout.title}</span>
+                            <span class="text-neutral-800 leading-tight block">${callout.text}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Thumbnails
+            const thumbsContainer = document.getElementById('modal-thumbnails');
+            const angles = [
+                { key: 'main', label: 'General' },
+                { key: 'front', label: 'Frente' },
+                { key: 'rear', label: 'Trasera' },
+                { key: 'interior', label: 'Interior' },
+                { key: 'wheels', label: 'Detalle' }
+            ];
+
+            thumbsContainer.innerHTML = angles.map(a => `
+                <button onclick="document.getElementById('modal-main-img').src='${car.images[a.key]}'" class="border border-stone-400 hover:border-red-700 rounded overflow-hidden bg-white focus:outline-none transition relative group">
+                    <img src="${car.images[a.key]}" class="w-full h-10 object-cover">
+                    <span class="absolute bottom-0 inset-x-0 bg-black/80 text-[8px] text-white font-mono text-center uppercase py-0.5">${a.label}</span>
+                </button>
+            `).join('');
+
+            // Specs
+            document.getElementById('spec-modal-model').innerText = car.name;
+            document.getElementById('spec-modal-engine').innerText = car.engine;
+            document.getElementById('spec-modal-power').innerText = car.power;
+            document.getElementById('spec-modal-trans').innerText = car.trans;
+            document.getElementById('spec-modal-drive').innerText = car.drivetrain;
+            document.getElementById('spec-modal-km').innerText = car.km;
+            document.getElementById('spec-modal-condition').innerText = car.condition;
+
+            // Bind Actions
+            document.getElementById('modal-btn-appointment').onclick = function() {
+                closeVehicleModal();
+                document.getElementById('contact-car-select').value = car.id;
+                document.getElementById('section-contact').scrollIntoView({ behavior: 'smooth' });
+            };
+
+            document.getElementById('modal-btn-compare').onclick = function() {
+                toggleCompare(car.id);
+            };
+
+            document.getElementById('modal-btn-garage').onclick = function() {
+                toggleGarage(car.id);
+            };
+
+            document.getElementById('vehicle-modal').classList.remove('hidden');
+        }
+
+        function closeVehicleModal() {
+            document.getElementById('vehicle-modal').classList.add('hidden');
+        }
+
+        // Comparison Logic
+        function toggleCompare(id) {
+            if (compareList.includes(id)) {
+                compareList = compareList.filter(item => item !== id);
+            } else {
+                if (compareList.length >= 3) compareList.shift();
+                compareList.push(id);
+            }
+            document.getElementById('compare-count').innerText = compareList.length;
+            renderComparisonMatrix();
+            applyFilters();
+        }
+
+        function clearComparison() {
+            compareList = [];
+            document.getElementById('compare-count').innerText = 0;
+            renderComparisonMatrix();
+            applyFilters();
+        }
+
+        function scrollToCompareSection() {
+            document.getElementById('section-compare').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderComparisonMatrix() {
+            const matrix = document.getElementById('comparison-matrix');
+            if (compareList.length === 0) {
+                matrix.innerHTML = `<div class="text-center py-8 font-mono text-neutral-600 bg-amber-50 border border-stone-300 rounded">Agrega al menos un vehículo usando el botón "+ Comparar" en las tarjetas del catálogo.</div>`;
+                return;
+            }
+
+            const selectedCars = compareList.map(id => carsData.find(c => c.id === id));
+
+            matrix.innerHTML = `
+                <table class="w-full font-mono text-xs border-collapse border border-stone-400 bg-amber-50">
+                    <thead>
+                        <tr class="bg-stone-200 text-neutral-900 border-b border-black">
+                            <th class="p-3 text-left font-bold uppercase w-1/4 border-r border-stone-300">ESPECIFICACIÓN</th>
+                            ${selectedCars.map(car => `
+                                <th class="p-3 text-left font-bold uppercase border-r border-stone-300">
+                                    <div class="text-red-700 font-headline text-base">${car.name}</div>
+                                    <div class="text-xs text-black font-black">${car.price}</div>
+                                </th>
+                            `).join('')}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-300 text-neutral-800">
+                        <tr>
+                            <td class="p-2.5 font-bold bg-stone-100 border-r border-stone-300">Motor</td>
+                            ${selectedCars.map(car => `<td class="p-2.5 border-r border-stone-300">${car.engine}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-bold bg-stone-100 border-r border-stone-300">Potencia</td>
+                            ${selectedCars.map(car => `<td class="p-2.5 border-r border-stone-300 font-bold text-red-700">${car.power}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-bold bg-stone-100 border-r border-stone-300">Transmisión</td>
+                            ${selectedCars.map(car => `<td class="p-2.5 border-r border-stone-300">${car.trans}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-bold bg-stone-100 border-r border-stone-300">Tracción</td>
+                            ${selectedCars.map(car => `<td class="p-2.5 border-r border-stone-300">${car.drivetrain}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-bold bg-stone-100 border-r border-stone-300">Kilometraje</td>
+                            ${selectedCars.map(car => `<td class="p-2.5 border-r border-stone-300">${car.km}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-bold bg-stone-100 border-r border-stone-300">Acción</td>
+                            ${selectedCars.map(car => `
+                                <td class="p-2.5 border-r border-stone-300">
+                                    <button onclick="openVehicleModal('${car.id}')" class="bg-red-700 text-white px-2 py-1 rounded text-[10px] uppercase font-bold">
+                                        Ver Ficha
+                                    </button>
+                                </td>
+                            `).join('')}
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Favorite Garage Logic
+        function toggleGarage(id) {
+            if (garageList.includes(id)) {
+                garageList = garageList.filter(item => item !== id);
+            } else {
+                garageList.push(id);
+            }
+            document.getElementById('garage-count').innerText = garageList.length;
+            renderGarageItems();
+            applyFilters();
+        }
+
+        function toggleGarageDrawer() {
+            const drawer = document.getElementById('garage-drawer');
+            drawer.classList.toggle('translate-y-full');
+            renderGarageItems();
+        }
+
+        function renderGarageItems() {
+            const container = document.getElementById('garage-items');
+            if (garageList.length === 0) {
+                container.innerHTML = `<div class="text-center py-4 font-mono text-xs text-neutral-400">Tu garaje favorito está vacío.</div>`;
+                return;
+            }
+
+            const favorites = garageList.map(id => carsData.find(c => c.id === id));
+            container.innerHTML = favorites.map(car => `
+                <div class="flex items-center justify-between bg-neutral-800 p-2 rounded text-xs font-mono">
+                    <div>
+                        <div class="font-bold text-amber-300">${car.name}</div>
+                        <div class="text-neutral-400 text-[10px]">${car.price}</div>
+                    </div>
+                    <button onclick="toggleGarage('${car.id}')" class="text-red-400 hover:text-white px-2">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Contact Select Population
+        function populateContactVehicleSelect() {
+            const select = document.getElementById('contact-car-select');
+            select.innerHTML = carsData.map(c => `
+                <option value="${c.id}">${c.name} - ${c.price}</option>
+            `).join('');
+        }
+
+        function handleAppointmentSubmit(e) {
+            e.preventDefault();
+            alert("¡Solicitud de cita recibida! El equipo comercial de AUTOS AM se pondrá en contacto contigo para coordinar la visita y prueba de manejo.");
+            e.target.reset();
+        }
+    </script>
+</body>
+</html>

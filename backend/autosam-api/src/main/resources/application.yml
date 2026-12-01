@@ -1,0 +1,78 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jackson:
+    default-property-inclusion: non_null
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-prod-super-secret-key-min-32-bytes-long!!}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:720}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  public-leads:
+    # Limite por IP para el formulario publico (anti-saturacion)
+    rate-limit:
+      max: ${PUBLIC_LEADS_MAX:5}
+      window-seconds: ${PUBLIC_LEADS_WINDOW:600}
+    # Rechaza envios mas rapidos que esto (anti-bot), en segundos
+    min-form-seconds: ${PUBLIC_LEADS_MIN_FORM_SECONDS:3}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+---
+# ===================== DEV (H2 en ARCHIVO local, PERSISTENTE) =====================
+# Los datos se guardan en ./data/autosamdb.mv.db (sobreviven reinicios).
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:file:./data/autosamdb;MODE=PostgreSQL;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        type:
+          preferred_enum_jdbc_type: VARCHAR
+  flyway:
+    enabled: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+---
+# ===================== PROD (PostgreSQL) =====================
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER:}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true

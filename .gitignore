@@ -1,0 +1,34 @@
+# Dependencias
+node_modules/
+
+# Build frontend
+dist/
+dist-ssr/
+
+# Build backend (Maven)
+backend/autosam-api/target/
+
+# Base de datos local H2
+backend/autosam-api/data/
+*.mv.db
+*.trace.db
+*.lock.db
+*.h2.db
+
+# Variables de entorno / secretos
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

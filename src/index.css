@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Evita el zoom automático de iOS al enfocar campos de formulario */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+  body {
+    background-color: #23201d;
+    background-image: radial-gradient(#3a3530 1px, transparent 0);
+    background-size: 24px 24px;
+    font-family: 'Roboto Condensed', sans-serif;
+    color: #1a1a1a;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #ebe2d3;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #ba1218;
+  }
+}
+
+@layer components {
+  .magazine-page {
+    background-color: #f5f0e6;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 0);
+    background-size: 10px 10px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
+    border: 1px solid #d4c7b2;
+    position: relative;
+  }
+  .magazine-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 35px rgba(120, 85, 35, 0.12);
+    pointer-events: none;
+    z-index: 20;
+  }
+  .callout-box {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1.5px solid #ba1218;
+    box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.8);
+  }
+  .spine-shadow {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 32px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0.06) 35%,
+      rgba(0, 0, 0, 0.18) 50%,
+      rgba(0, 0, 0, 0.06) 65%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    pointer-events: none;
+    z-index: 15;
+  }
+  .bottom-app-bar {
+    background: rgba(18, 16, 14, 0.94);
+    backdrop-filter: blur(12px);
+    border-top: 2px solid #ba1218;
+    box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.7);
+  }
+  .nav-tab-active {
+    color: #f1b32d !important;
+    border-top: 3px solid #ba1218;
+    background: rgba(186, 18, 24, 0.15);
+  }
+  .input-field {
+    /* 16px (text-base) en móvil evita el zoom automático de iOS al enfocar */
+    @apply w-full bg-white border border-neutral-400 p-3 rounded-lg text-base sm:text-xs font-mono font-bold focus:outline-none focus:border-crimson;
+  }
+  .btn-primary {
+    @apply bg-crimson hover:bg-crimson-dark text-white font-extrabold uppercase tracking-wider transition rounded;
+  }
+  /* Oculta la barra de scroll manteniendo el desplazamiento (pills móviles) */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
