@@ -3,6 +3,7 @@ package com.autosam.api.controller;
 import com.autosam.api.common.ApiException;
 import com.autosam.api.domain.*;
 import com.autosam.api.repository.LeadRepository;
+import com.autosam.api.repository.LeadVisitRepository;
 import com.autosam.api.repository.NotificationRepository;
 import com.autosam.api.repository.VehicleRepository;
 import com.autosam.api.security.AuthUser;
@@ -17,11 +18,14 @@ import java.util.UUID;
 public class LeadService {
 
     private final LeadRepository repo;
+    private final LeadVisitRepository visitRepo;
     private final NotificationRepository notifRepo;
     private final VehicleRepository vehicleRepo;
 
-    public LeadService(LeadRepository repo, NotificationRepository notifRepo, VehicleRepository vehicleRepo) {
+    public LeadService(LeadRepository repo, LeadVisitRepository visitRepo,
+                       NotificationRepository notifRepo, VehicleRepository vehicleRepo) {
         this.repo = repo;
+        this.visitRepo = visitRepo;
         this.notifRepo = notifRepo;
         this.vehicleRepo = vehicleRepo;
     }
@@ -69,14 +73,43 @@ public class LeadService {
         return persist(normalized, tenantId);
     }
 
-    /** Núcleo compartido: crea el lead, lo asigna al tenant y genera la notificación (RF-04). */
+    /**
+     * Núcleo compartido (Módulo 3.1 + 3.2): deduplica por teléfono (10 dígitos),
+     * acumula visitas bajo un mismo expediente, notifica al tenant.
+     *
+     * <p>Si ya existe un lead con el mismo teléfono normalizado en el tenant, la
+     * nueva captura se registra como una VISITA adicional sobre ese expediente
+     * (sin crear un lead duplicado). El contrato de {@code POST /leads} se
+     * conserva: siempre devuelve un {@link Lead}.</p>
+     */
     private Lead persist(LeadDtos.LeadRequest req, UUID tenantId) {
+        String normPhone = normalizePhone(req.phone());
+
+        // Deduplicación: ¿ya hay expediente para este teléfono en el tenant?
+        List<Lead> existing = normPhone == null ? List.of()
+                : repo.findByTenantIdAndNormalizedPhoneOrderByCreatedAtAsc(tenantId, normPhone);
+
+        if (!existing.isEmpty()) {
+            Lead lead = existing.get(0); // expediente único
+            // Actualiza datos de contacto si llegaron; agrega la visita al historial.
+            if (req.name() != null && !req.name().isBlank()) lead.setName(req.name().trim());
+            if (req.email() != null && !req.email().isBlank()) lead.setEmail(req.email().trim());
+            Lead saved = repo.save(lead);
+            recordVisit(saved, req);
+            return saved;
+        }
+
+        // Expediente nuevo.
         Lead lead = new Lead();
         lead.setTenantId(tenantId);
+        lead.setNormalizedPhone(normPhone);
         apply(lead, req);
         if (lead.getStatus() == null) lead.setStatus(LeadStatus.Nuevo);
         attachVehicles(lead, req.vehicles());
         Lead saved = repo.save(lead);
+
+        // Primera visita (Módulo 3.1).
+        recordVisit(saved, req);
 
         String vehicleLabel = saved.getVehicles().stream().map(LeadVehicle::getName)
                 .filter(n -> n != null && !n.isBlank()).reduce((a, b) -> a + ", " + b).orElse("un vehículo");
@@ -89,6 +122,35 @@ public class LeadService {
         notifRepo.save(n);
 
         return saved;
+    }
+
+    /** Registra una visita en el historial del expediente (Módulo 3.1). */
+    private LeadVisit recordVisit(Lead lead, LeadDtos.LeadRequest req) {
+        AuthUser u = CurrentUser.getOrNull();
+        LeadVisit visit = LeadVisit.builder()
+                .leadId(lead.getId())
+                .origin(req.origin() != null ? req.origin() : lead.getOrigin())
+                .originChannel(req.originChannel())
+                .notes(req.notes())
+                .visitedAt(java.time.Instant.now())
+                .build();
+        if (u != null && !u.isSuperAdmin()) {
+            visit.setSellerId(u.id());
+            visit.setSellerName(u.name());
+            if (lead.getAssignedSellerId() == null) {
+                lead.setAssignedSellerId(u.id());
+                repo.save(lead);
+            }
+        }
+        return visitRepo.save(visit);
+    }
+
+    /** Normaliza un teléfono a sus últimos 10 dígitos (Módulo 3.2). */
+    private String normalizePhone(String phone) {
+        if (phone == null) return null;
+        String digits = phone.replaceAll("\\D", "");
+        if (digits.isEmpty()) return null;
+        return digits.length() > 10 ? digits.substring(digits.length() - 10) : digits;
     }
 
     @Transactional
@@ -108,12 +170,47 @@ public class LeadService {
 
     public void delete(UUID id) {
         Lead lead = get(id);
+        visitRepo.deleteAll(visitRepo.findByLeadIdOrderByVisitedAtAsc(id));
         repo.delete(lead);
+    }
+
+    // ------------------------------------------------------------
+    // Módulo 3.2: expediente único y línea de tiempo
+    // ------------------------------------------------------------
+
+    /** Historial cronológico de visitas de un lead (expediente). */
+    public List<LeadVisit> timeline(UUID leadId) {
+        get(leadId); // valida existencia + acceso por tenant
+        return visitRepo.findByLeadIdOrderByVisitedAtAsc(leadId);
+    }
+
+    /**
+     * Consulta el expediente único por teléfono (10 dígitos). Devuelve el lead
+     * existente (o null) dentro del tenant del usuario.
+     */
+    public Lead expedienteByPhone(String phone) {
+        String norm = normalizePhone(phone);
+        if (norm == null) throw ApiException.badRequest("Teléfono inválido");
+        AuthUser u = CurrentUser.get();
+        List<Lead> matches = u.isSuperAdmin()
+                ? repo.findByNormalizedPhoneOrderByCreatedAtAsc(norm)
+                : repo.findByTenantIdAndNormalizedPhoneOrderByCreatedAtAsc(u.tenantId(), norm);
+        return matches.isEmpty() ? null : matches.get(0);
+    }
+
+    /** Construye la vista de expediente: lead + historial de visitas. */
+    public LeadDtos.ExpedienteView expediente(UUID leadId) {
+        Lead lead = get(leadId);
+        List<LeadVisit> visits = visitRepo.findByLeadIdOrderByVisitedAtAsc(leadId);
+        return new LeadDtos.ExpedienteView(lead, visits, (long) visits.size());
     }
 
     private void apply(Lead lead, LeadDtos.LeadRequest r) {
         if (r.name() != null) lead.setName(r.name().trim());
-        if (r.phone() != null) lead.setPhone(r.phone().replaceAll("\\D", ""));
+        if (r.phone() != null) {
+            lead.setPhone(r.phone().replaceAll("\\D", ""));
+            lead.setNormalizedPhone(normalizePhone(r.phone()));
+        }
         if (r.email() != null) lead.setEmail(r.email().trim());
         if (r.origin() != null) lead.setOrigin(r.origin());
         if (r.originChannel() != null) lead.setOriginChannel(r.originChannel());

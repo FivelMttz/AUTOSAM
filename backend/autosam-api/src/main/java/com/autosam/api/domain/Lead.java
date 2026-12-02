@@ -32,6 +32,13 @@ public class Lead {
 
     private String originChannel;
 
+    /** Teléfono normalizado a 10 dígitos para deduplicación / expediente único (Módulo 3.2). */
+    @Column(name = "normalized_phone", length = 10)
+    private String normalizedPhone;
+
+    /** Vendedor asignado al expediente (Módulo 3.2). */
+    @Column(name = "assigned_seller_id")
+    private UUID assignedSellerId;
     @Column(length = 2000)
     private String notes;
 
@@ -49,3 +56,4 @@ public class Lead {
     @Builder.Default
     private Instant createdAt = Instant.now();
 }
+

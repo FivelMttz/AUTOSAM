@@ -57,14 +57,39 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // públicos
                 .requestMatchers("/auth/**", "/actuator/health", "/h2-console/**").permitAll()
+                // archivos estáticos de fotos subidas (Módulo 2.3)
+                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/vehicles/**").permitAll()
                 .requestMatchers("/tenants/check-subdomain").permitAll()
                 // formulario publico de informes (rate-limit + anti-spam en el controller)
                 .requestMatchers(HttpMethod.POST, "/public/leads").permitAll()
                 // tiendas publicas por tenant (subdominio/slug): solo lectura
                 .requestMatchers(HttpMethod.GET, "/public/store/**").permitAll()
-                // captura de leads directa requiere login
-                // superadmin
+
+                // ---- Fase 1 · Módulo 1.2: control de acceso por rol ----
+                // Gestión de usuarios de un tenant: solo administradores.
+                // (incluye el rol histórico "tenant" para no romper sesiones existentes)
+                .requestMatchers("/tenants/*/users/**")
+                    .hasAnyRole("SUPERADMIN", "ADMIN", "TENANT")
+                // Eliminar vehículos: solo administradores.
+                .requestMatchers(HttpMethod.DELETE, "/vehicles/**")
+                    .hasAnyRole("SUPERADMIN", "ADMIN", "TENANT")
+                // Eliminar leads: solo administradores.
+                .requestMatchers(HttpMethod.DELETE, "/leads/**")
+                    .hasAnyRole("SUPERADMIN", "ADMIN", "TENANT")
+                // Inventario (alta/edición/estatus) y leads: operadores de la agencia.
+                .requestMatchers(HttpMethod.POST, "/vehicles/**")
+                    .hasAnyRole("SUPERADMIN", "ADMIN", "VENDEDOR", "TENANT")
+                .requestMatchers(HttpMethod.PUT, "/vehicles/**")
+                    .hasAnyRole("SUPERADMIN", "ADMIN", "VENDEDOR", "TENANT")
+                .requestMatchers(HttpMethod.PATCH, "/vehicles/**")
+                    .hasAnyRole("SUPERADMIN", "ADMIN", "VENDEDOR", "TENANT")
+                .requestMatchers(HttpMethod.POST, "/leads/**")
+                    .hasAnyRole("SUPERADMIN", "ADMIN", "VENDEDOR", "TENANT")
+                .requestMatchers(HttpMethod.PUT, "/leads/**")
+                    .hasAnyRole("SUPERADMIN", "ADMIN", "VENDEDOR", "TENANT")
+
+                // consola de plataforma: solo superadmin
                 .requestMatchers("/tenants/**").hasRole("SUPERADMIN")
                 // resto autenticado
                 .anyRequest().authenticated()
@@ -74,3 +99,4 @@ public class SecurityConfig {
         return http.build();
     }
 }
+

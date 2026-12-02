@@ -6,6 +6,11 @@ spring:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   jackson:
     default-property-inclusion: non_null
+  servlet:
+    multipart:
+      # Subida de fotos de vehículo (Fase 1 · Módulo 2.3)
+      max-file-size: ${MULTIPART_MAX_FILE:8MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST:24MB}
 
 app:
   jwt:
@@ -15,6 +20,9 @@ app:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
   seed:
     enabled: ${SEED_ENABLED:true}
+  storage:
+    # Directorio persistente para fotos subidas (Módulo 2.3)
+    path: ${STORAGE_PATH:./data/uploads}
   public-leads:
     # Limite por IP para el formulario publico (anti-saturacion)
     rate-limit:
@@ -76,3 +84,4 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+

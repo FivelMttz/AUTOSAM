@@ -1,0 +1,63 @@
+# ============================================================
+# docker-compose.yml (Fase 1 · Módulo 4.2)
+# API Spring Boot + PostgreSQL con volúmenes persistentes.
+# Sin secretos hardcodeados: todo se lee del archivo .env
+# (usa .env.example como plantilla). NO subas .env a git.
+# ============================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: autosam-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - autosam
+
+  api:
+    build:
+      context: ./backend/autosam-api
+      dockerfile: Dockerfile
+    container_name: autosam-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_USER: ${DATABASE_USER}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRY_MINUTES: ${JWT_EXPIRY_MINUTES:-720}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      STORAGE_PATH: ${STORAGE_PATH:-/data/uploads}
+      SEED_ENABLED: ${SEED_ENABLED:-false}
+      MULTIPART_MAX_FILE: ${MULTIPART_MAX_FILE:-8MB}
+      MULTIPART_MAX_REQUEST: ${MULTIPART_MAX_REQUEST:-24MB}
+    volumes:
+      - uploads:${STORAGE_PATH:-/data/uploads}
+    ports:
+      - "8080:8080"
+    networks:
+      - autosam
+
+volumes:
+  pgdata:
+    driver: local
+  uploads:
+    driver: local
+
+networks:
+  autosam:
+    driver: bridge
