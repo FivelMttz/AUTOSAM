@@ -11,14 +11,21 @@ export function RequireAuth({ children }) {
   return children
 }
 
-/** Exige un rol concreto ('superadmin' | 'tenant'). */
+/** Roles que pueden operar el panel /admin (agencia). */
+const ADMIN_PANEL_ROLES = ['tenant', 'ADMIN', 'VENDEDOR']
+
+/**
+ * Exige un rol concreto ('superadmin' | 'tenant').
+ * GL-6: 'tenant' admite también a los roles operativos ADMIN y VENDEDOR.
+ */
 export function RequireRole({ role, children }) {
   const { isAuthenticated, role: currentRole } = useAuth()
   const location = useLocation()
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
-  if (currentRole !== role) {
+  const allowed = role === 'tenant' ? ADMIN_PANEL_ROLES : [role]
+  if (!allowed.includes(currentRole)) {
     // Un tenant no puede entrar a /master y viceversa: lo mandamos a su área.
     return <Navigate to={currentRole === 'superadmin' ? '/master' : '/admin'} replace />
   }

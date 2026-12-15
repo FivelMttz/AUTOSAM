@@ -14,12 +14,14 @@ spring:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:change-me-in-prod-super-secret-key-min-32-bytes-long!!}
+    # GL-2: default solo para dev. En prod se sobreescribe sin default (ver perfil prod).
+    secret: ${JWT_SECRET:dev-only-change-me-please-32bytes-minimum-secret}
     expiry-minutes: ${JWT_EXPIRY_MINUTES:720}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
   seed:
-    enabled: ${SEED_ENABLED:true}
+    # GL-1: por defecto NO se siembran credenciales demo (seguro en prod). Solo dev lo activa.
+    enabled: ${SEED_ENABLED:false}
   storage:
     # Directorio persistente para fotos subidas (Módulo 2.3)
     path: ${STORAGE_PATH:./data/uploads}
@@ -85,3 +87,7 @@ spring:
     enabled: true
     baseline-on-migrate: true
 
+  # GL-2: en prod el secreto JWT es OBLIGATORIO (sin default) y el arranque falla si falta.
+app:
+  jwt:
+    secret: ${JWT_SECRET}

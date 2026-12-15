@@ -33,9 +33,13 @@ public class PublicStoreController {
     public Map<String, Object> store(@PathVariable String slug) {
         Tenant t = tenants.findBySubdomain(slug)
                 .orElseThrow(() -> ApiException.notFound("Tienda no encontrada"));
-        List<Vehicle> list = vehicles.findByTenantId(t.getId()).stream()
-                .filter(v -> v.getStatus() != VehicleStatus.Vendido)
-                .toList();
+        // GL-9: solo cuentas con pago validado publican su catálogo.
+        // Sin pago: la tienda muestra la marca pero sin vehículos.
+        List<Vehicle> list = t.isPaid()
+                ? vehicles.findByTenantId(t.getId()).stream()
+                        .filter(v -> v.getStatus() != VehicleStatus.Vendido)
+                        .toList()
+                : List.of();
         return Map.of(
                 "tenant", publicBrand(t),
                 "vehicles", list

@@ -166,6 +166,7 @@ export default function RegistroTenant() {
         owner: form.owner,
         email: form.email,
         phone: form.phone,
+        password: form.password,
         subdomain: slugify(subdomain),
         city: form.city,
         legalName: form.legalName,

@@ -54,6 +54,9 @@ export function AuthProvider({ children }) {
       role: session?.role || null,
       isSuperAdmin: session?.role === 'superadmin',
       isTenant: session?.role === 'tenant',
+      // GL-6: VENDEDOR accede al panel /admin igual que el antiguo rol tenant.
+      isSeller: session?.role === 'VENDEDOR',
+      isStaff: ['superadmin', 'tenant', 'ADMIN', 'VENDEDOR'].includes(session?.role),
       tenantId: session?.tenantId || null,
       loading,
       error,

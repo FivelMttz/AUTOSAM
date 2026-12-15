@@ -115,7 +115,10 @@ export async function loginWithGoogle(googleCredential) {
   return saveSession(session)
 }
 
-export const DEMO_CREDENTIALS = [
-  { label: 'SuperAdmin (plataforma)', email: 'root@autosam.cloud', password: 'admin123', role: 'superadmin' },
-  { label: 'Tenant (Autos & Motos San Luis)', email: 'direccion@autossanluis.com', password: 'demo123', role: 'tenant' },
-]
+// GL-1: las credenciales demo SOLO existen en desarrollo, nunca en el bundle de prod.
+export const DEMO_CREDENTIALS = import.meta.env.DEV
+  ? [
+      { label: 'SuperAdmin (plataforma)', email: 'root@autosam.cloud', password: 'admin123', role: 'superadmin' },
+      { label: 'Tenant (Autos & Motos San Luis)', email: 'direccion@autossanluis.com', password: 'demo123', role: 'tenant' },
+    ]
+  : []

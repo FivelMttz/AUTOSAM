@@ -3,6 +3,9 @@ package com.autosam.api.controller;
 import com.autosam.api.common.ApiException;
 import com.autosam.api.domain.*;
 import com.autosam.api.repository.TenantRepository;
+import com.autosam.api.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -15,9 +18,13 @@ import java.util.UUID;
 public class TenantController {
 
     private final TenantRepository repo;
+    private final UserRepository users;
+    private final PasswordEncoder encoder;
 
-    public TenantController(TenantRepository repo) {
+    public TenantController(TenantRepository repo, UserRepository users, PasswordEncoder encoder) {
         this.repo = repo;
+        this.users = users;
+        this.encoder = encoder;
     }
 
     @GetMapping
@@ -35,11 +42,26 @@ public class TenantController {
         return Map.of("slug", slug, "available", !repo.existsBySubdomain(slug));
     }
 
+    /**
+     * GL-8: alta de tenant self-service. Crea el tenant y, si el formulario
+     * envía contraseña, también el usuario dueño (rol ADMIN) ligado al tenant,
+     * para que pueda iniciar sesión en /admin y ver solo su inventario.
+     * Endpoint público controlado (ver SecurityConfig).
+     */
     @PostMapping
-    public Tenant create(@RequestBody Tenant tenant) {
+    @Transactional
+    public Tenant create(@RequestBody CreateTenantRequest body) {
+        Tenant tenant = body.toTenant();
+
         if (tenant.getSubdomain() != null && repo.existsBySubdomain(tenant.getSubdomain())) {
             throw ApiException.badRequest("Ese subdominio ya está en uso");
         }
+        String ownerEmail = normalizeEmail(tenant.getEmail());
+        // Un email solo puede tener un acceso; evita cuentas duplicadas.
+        if (ownerEmail != null && users.existsByEmail(ownerEmail)) {
+            throw ApiException.badRequest("Ese correo ya tiene una cuenta registrada");
+        }
+
         // Defaults para altas desde la consola si no vienen calculados.
         if (tenant.getTenantCode() == null || tenant.getTenantCode().isBlank()) {
             tenant.setTenantCode(generateTenantCode());
@@ -50,7 +72,60 @@ public class TenantController {
         }
         if (tenant.getStatus() == null) tenant.setStatus(TenantStatus.provisioning);
         if (!tenant.isPaid()) tenant.setStatus(TenantStatus.provisioning);
-        return repo.save(tenant);
+
+        Tenant saved = repo.save(tenant);
+
+        // GL-8: crear el usuario dueño (ADMIN) si se envió contraseña.
+        if (body.password() != null && !body.password().isBlank()) {
+            if (ownerEmail == null) {
+                throw ApiException.badRequest("El correo es obligatorio para crear el acceso");
+            }
+            if (body.password().length() < 6) {
+                throw ApiException.badRequest("La contraseña debe tener al menos 6 caracteres");
+            }
+            if (!users.existsByEmail(ownerEmail)) {
+                User owner = User.builder()
+                        .email(ownerEmail)
+                        .name((saved.getOwner() != null && !saved.getOwner().isBlank())
+                                ? saved.getOwner().trim() : ownerEmail)
+                        .passwordHash(encoder.encode(body.password()))
+                        .role(Role.ADMIN)
+                        .tenantId(saved.getId())
+                        .phone(saved.getPhone())
+                        .identityVerified(true)
+                        .build();
+                users.save(owner);
+            }
+        }
+        return saved;
+    }
+
+    /** DTO del alta: acepta el cuerpo del Tenant + password (GL-8). */
+    public record CreateTenantRequest(
+            String tenantCode, String agencyName, String legalName, String rfc, String owner,
+            String email, String phone, String subdomain, String baseDomain, String customDomain,
+            String plan, List<String> addons, String schemaName, String password) {
+
+        Tenant toTenant() {
+            Tenant t = new Tenant();
+            t.setTenantCode(tenantCode);
+            t.setAgencyName(agencyName);
+            t.setLegalName(legalName);
+            t.setRfc(rfc);
+            t.setOwner(owner);
+            t.setEmail(email);
+            t.setPhone(phone);
+            t.setSubdomain(subdomain);
+            t.setBaseDomain(baseDomain);
+            t.setCustomDomain(customDomain);
+            if (plan != null && !plan.isBlank()) {
+                try { t.setPlan(Plan.valueOf(plan)); }
+                catch (IllegalArgumentException e) { throw ApiException.badRequest("Plan inválido: " + plan); }
+            }
+            if (addons != null) t.setAddons(new java.util.ArrayList<>(addons));
+            t.setSchemaName(schemaName);
+            return t;
+        }
     }
 
     @PutMapping("/{id}")
@@ -161,6 +236,11 @@ public class TenantController {
 
     private Tenant find(UUID id) {
         return repo.findById(id).orElseThrow(() -> ApiException.notFound("Tenant no encontrado"));
+    }
+
+    private String normalizeEmail(String email) {
+        if (email == null || email.isBlank()) return null;
+        return email.trim().toLowerCase();
     }
 
     private String generateTenantCode() {

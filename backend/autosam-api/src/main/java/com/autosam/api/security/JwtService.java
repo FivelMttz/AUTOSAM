@@ -19,7 +19,17 @@ public class JwtService {
     private final long expiryMinutes;
 
     public JwtService(@Value("${app.jwt.secret}") String secret,
-                      @Value("${app.jwt.expiry-minutes:720}") long expiryMinutes) {
+                      @Value("${app.jwt.expiry-minutes:720}") long expiryMinutes,
+                      @Value("${spring.profiles.active:dev}") String activeProfiles) {
+        // GL-2: en prod no se admite el secreto de ejemplo ni secretos demasiado cortos.
+        boolean prod = java.util.Arrays.stream(activeProfiles.split(","))
+                .map(String::trim).anyMatch(p -> p.equalsIgnoreCase("prod"));
+        boolean weak = secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32;
+        boolean placeholder = secret != null && (secret.startsWith("change-me") || secret.startsWith("dev-only-change-me"));
+        if (prod && (weak || placeholder)) {
+            throw new IllegalStateException(
+                    "JWT_SECRET inválido en producción: define un secreto de >= 32 bytes (ej. `openssl rand -base64 48`).");
+        }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expiryMinutes = expiryMinutes;
     }

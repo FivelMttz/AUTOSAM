@@ -11,6 +11,7 @@ import Inventory from './pages/admin/Inventory'
 import Leads from './pages/admin/Leads'
 import InternalCatalog from './pages/admin/InternalCatalog'
 import VehicleRegister from './pages/admin/VehicleRegister'
+import Fase1Tools from './pages/admin/Fase1Tools'
 import { RequireRole } from './components/common/RouteGuards'
 
 export default function App() {
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="catalogo" element={<InternalCatalog />} />
         <Route path="registrar" element={<VehicleRegister />} />
         <Route path="leads" element={<Leads />} />
+        <Route path="herramientas" element={<Fase1Tools />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

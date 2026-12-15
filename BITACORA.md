@@ -86,6 +86,75 @@
 - **Entregables de despliegue:** `.env.example`, `Dockerfile`, `docker-compose.yml`, `docs/despliegue-neubox.md`.
 - **Nota de seguridad:** se revirtió una alteración accidental previa en `src/main.jsx` (`Aceimport React`) restaurándolo a su estado versionado para preservar el frontend existente.
 
+
+### 2026-12-14 — Sub-módulo GL: Hardening Go-Live (mini-TODO `GO_LIVE.md`)
+- **Plan de referencia:** `GO_LIVE.md` (GL-1..GL-7).
+- **Archivos creados / modificados:**
+  - `backend/autosam-api/src/main/resources/application.yml` — `app.seed.enabled` default `false`; perfil `prod` con `app.jwt.secret: ${JWT_SECRET}` sin default (GL-1, GL-2).
+  - `backend/autosam-api/src/main/java/com/autosam/api/security/JwtService.java` — guardia: en perfil `prod` aborta si secreto es placeholder o < 32 bytes (GL-2).
+  - `backend/autosam-api/src/main/java/com/autosam/api/config/SecurityConfig.java` — `setAllowedOriginPatterns` para wildcards de subdominio (GL-4).
+  - `backend/autosam-api/src/main/java/com/autosam/api/controller/TenantUserController.java` — `UserUpsert.role`; alta/edición/listado incluye rol `VENDEDOR` (GL-6).
+  - `docker-compose.yml` — puerto ligado a `127.0.0.1:8080:8080` (GL-3).
+  - `src/pages/admin/Fase1Tools.jsx` (NUEVO) — página que compone las 3 vistas de Fase 1 (GL-5).
+  - `src/App.jsx` — añadida ruta `/admin/herramientas` + import (GL-5, cambio aditivo de 2 líneas).
+  - `src/services/auth.js` — `DEMO_CREDENTIALS` solo en `import.meta.env.DEV` (GL-1).
+  - `src/context/AuthContext.jsx`, `src/components/common/RouteGuards.jsx` — aceptar `VENDEDOR`/`ADMIN` en panel `/admin` (GL-6).
+  - `GO_LIVE.md` (NUEVO) — mini-TODO de salida a producción.
+- **Migraciones Flyway agregadas:** ninguna (solo configuración/seguridad).
+- **Decisiones técnicas:**
+  - Bloqueantes de seguridad resueltos por configuración fail-safe: en prod el arranque falla si `JWT_SECRET` falta/débil; seeding de demo desactivado por defecto.
+  - CORS pasa a `setAllowedOriginPatterns` para soportar `https://*.autosam.mx` de tenants por subdominio.
+  - Las vistas nuevas de Fase 1 se exponen en una **página y ruta nuevas** (`/admin/herramientas`); se modificó `App.jsx` de forma aditiva (2 líneas) para enrutar, y `AuthContext`/`RouteGuards`/`auth.js` de forma aditiva para el rol VENDEDOR y el gate DEV de credenciales demo. **No se tocó** `Inventory.jsx`, `Leads.jsx`, `VehicleForm.jsx`, `VehicleRegister.jsx`.
+- **Verificación y pruebas:**
+  - Backend: `./mvnw test` → BUILD SUCCESS (9 tests verdes, 0 fallos).
+  - Frontend: `npm run build` → OK (79 módulos).
+  - `git diff --name-only HEAD -- src/` muestra 4 archivos previos modificados de forma aditiva (App.jsx, RouteGuards, AuthContext, auth.js) — revisar aceptación vs. Regla 3 estricta.
+
+
+### 2026-12-14 — Sub-módulo GL-7: Artefactos de despliegue Neubox
+- **Archivos creados / modificados:**
+  - `docs/despliegue-neubox.md` — reescrita: SSL wildcard corregido a **DNS-01** (certbot `--nginx` falla con `*`), frontend SPA servido por Nginx con `try_files`, sección de build frontend, notas GL-1/GL-2/GL-3.
+  - `.env.production` (NUEVO, git-ignored) — `VITE_API_URL=https://app.autosam.mx`; verificado que el dominio queda embebido en `dist/`.
+  - `docs/verify-go-live.sh` (NUEVO) — verificación automática de `.env`, contenedores y `/actuator/health`.
+  - `GO_LIVE.md` — GL-7 actualizado con artefactos listos y pasos pendientes en VPS.
+- **Decisiones técnicas:**
+  - No se puede automatizar la emisión SSL wildcard desde el repo (requiere acceso al panel DNS); se documentó la ruta DNS-01 manual y plugin cloudflare como alternativa.
+  - `.env.production` queda fuera de git (`.env.*`) para evitar acoplar el dominio al historial; el build de prod lo lee automáticamente.
+- **Verificación:**
+  - `bash -n docs/verify-go-live.sh` → sintaxis OK; ejecución local detecta correctamente ausencia de `.env`/docker (esperado).
+  - `npm run build` → OK; dominio de producción presente en el bundle.
+
+
+### 2026-12-14 — Sub-módulo GL-8: Alta de usuario dueño en el registro de tenant
+- **Archivos modificados / creados:**
+  - `backend/.../controller/TenantController.java` — inyecta `UserRepository` + `PasswordEncoder`; `POST /tenants` acepta `password` (DTO `CreateTenantRequest`); tras guardar el tenant crea `User` rol `ADMIN` ligado a `tenantId` con BCrypt; `@Transactional`; valida email duplicado y contraseña >= 6.
+  - `backend/.../config/SecurityConfig.java` — `POST /tenants` público controlado (el resto de `/tenants/**` sigue solo `SUPERADMIN`).
+  - `src/pages/RegistroTenant.jsx` — envía `password: form.password` en `registerTenant`.
+  - `src/services/tenants.js` — `mapTenantToApi` propaga `password` (no se devuelve en `mapTenantFromApi`).
+  - `backend/.../tenants/TenantSelfRegistrationTest.java` (NUEVO) — 3 pruebas.
+- **Migraciones Flyway:** ninguna (no cambia el esquema: `users` ya existe).
+- **Decisiones técnicas:**
+  - El dueño se crea con rol `ADMIN` (administrador de agencia) ligado a `tenantId`, compatible con `RouteGuards`/`AdminLayout` (que ya admiten `ADMIN`).
+  - `POST /tenants` se abre como público porque el registro es self-service; se mantiene el aislamiento del resto de endpoints de tenant.
+  - Se bloquea email ya registrado y contraseña corta; el hash se hace con el `PasswordEncoder` BCrypt existente.
+- **Verificación:** `./mvnw test` → BUILD SUCCESS (12 tests; +3 nuevos GL-8). `npm run build` → OK.
+
+
+### 2026-12-14 — Sub-módulo GL-9: Solo cuentas con pago validado usan la plataforma
+- **Regla de negocio:** un tenant con `paid=false` (cuenta nueva sin pago validado, RF-01.4) **no puede operar**: no carga inventario ni publica catálogo. Al validar el pago se habilita todo.
+- **Archivos modificados / creados:**
+  - `backend/.../domain/PlanLimits.java` — constante `UNPAID_BLOCKED_MESSAGE`.
+  - `backend/.../controller/VehicleService.java` — `assertPaidTenant` (403 si no pagado) aplicado en `create` (vía `assertCanAddActiveVehicle`), `setOperationalStatus` y `addPhotos`.
+  - `backend/.../controller/PublicStoreController.java` — tienda pública devuelve `vehicles=[]` si el tenant no está pagado (muestra la marca sin catálogo).
+  - `backend/.../rules/BusinessRulesTest.java` — el tenant de prueba se marca `paid=true` (es un tenant activo; conserva el tope de 25).
+  - `backend/.../tenants/UnpaidTenantLimitsTest.java` (NUEVO) — 2 pruebas (sin pago bloqueado; con pago opera y publica).
+- **Migraciones Flyway:** ninguna.
+- **Decisiones técnicas:**
+  - Se descartó el esquema temporal "máx 3 vehículos + vitrina de 1" (propuesta inicial) por indicación del usuario; se reemplazó por **bloqueo total sin pago validado**, alineado con RF-01.4.
+  - El bloqueo es por `Tenant.paid`; superadmin/no-tenant queda exento (`isPaid(null)=true`).
+  - La activación del pago sigue siendo manual por superadmin (`POST /tenants/{id}/validate-payment`).
+- **Verificación:** `./mvnw test` → BUILD SUCCESS (14 tests; +2 nuevos GL-9).
+
 <!-- Plantilla para futuros cortes: -->
 <!--
 ### [Fecha] — Sub-módulo X.Y: [Nombre]

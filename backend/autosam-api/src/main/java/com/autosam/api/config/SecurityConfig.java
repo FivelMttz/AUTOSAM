@@ -38,7 +38,8 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.allowed-origins}") String origins) {
         CorsConfiguration cfg = new CorsConfiguration();
-        cfg.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).toList());
+        // GL-4: usar patterns para admitir wildcards de subdominios (https://*.autosam.mx)
+        cfg.setAllowedOriginPatterns(Arrays.stream(origins.split(",")).map(String::trim).toList());
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cfg.setAllowedHeaders(List.of("*"));
         cfg.setAllowCredentials(true);
@@ -61,6 +62,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/vehicles/**").permitAll()
                 .requestMatchers("/tenants/check-subdomain").permitAll()
+                // GL-8: registro self-service de tenants (alta de agencia + usuario dueño).
+                // El resto de /tenants/** sigue siendo solo superadmin (más abajo).
+                .requestMatchers(HttpMethod.POST, "/tenants").permitAll()
                 // formulario publico de informes (rate-limit + anti-spam en el controller)
                 .requestMatchers(HttpMethod.POST, "/public/leads").permitAll()
                 // tiendas publicas por tenant (subdominio/slug): solo lectura

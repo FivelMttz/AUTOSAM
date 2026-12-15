@@ -126,6 +126,7 @@ public class VehicleService {
         if (op == null) throw ApiException.badRequest("Estatus operativo requerido");
         Vehicle v = get(id);
         assertTenantAccess(v);
+        assertPaidTenant(v.getTenantId());
         // Reactivar una unidad vendida cuenta contra el tope del Plan Base.
         if (v.getStatus() == VehicleStatus.Vendido && op.isActive()) {
             assertCanAddActiveVehicle(v.getTenantId());
@@ -143,6 +144,7 @@ public class VehicleService {
     public List<VehiclePhoto> addPhotos(UUID vehicleId, List<MultipartFile> files) {
         Vehicle v = get(vehicleId);
         assertTenantAccess(v);
+        assertPaidTenant(v.getTenantId());
         if (files == null || files.isEmpty()) {
             throw ApiException.badRequest("No se recibieron archivos");
         }
@@ -207,12 +209,27 @@ public class VehicleService {
         return tenants.findById(tenantId).map(Tenant::getPlan).orElse(Plan.base);
     }
 
+    /** GL-9: ¿el tenant tiene pago validado? (superadmin/no-tenant = true) */
+    private boolean isPaid(UUID tenantId) {
+        if (tenantId == null) return true;
+        return tenants.findById(tenantId).map(Tenant::isPaid).orElse(false);
+    }
+
     private int maxPhotosForVehicle(Vehicle v) {
         return PlanLimits.maxPhotosPerVehicle(planOf(v.getTenantId()));
     }
 
+    /** GL-9: solo cuentas con pago validado pueden operar la plataforma. */
+    private void assertPaidTenant(UUID tenantId) {
+        if (!isPaid(tenantId)) {
+            throw ApiException.forbidden(PlanLimits.UNPAID_BLOCKED_MESSAGE);
+        }
+    }
+
     /** Módulo 2.1: valida el tope de 25 vehículos activos del Plan Base. */
     private void assertCanAddActiveVehicle(UUID tenantId) {
+        // GL-9: sin pago validado no se puede cargar inventario.
+        assertPaidTenant(tenantId);
         Plan plan = planOf(tenantId);
         int max = PlanLimits.maxActiveVehicles(plan);
         if (max == Integer.MAX_VALUE) return;

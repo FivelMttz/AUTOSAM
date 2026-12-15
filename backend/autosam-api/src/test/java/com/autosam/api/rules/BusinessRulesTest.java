@@ -65,6 +65,8 @@ class BusinessRulesTest {
                 .subdomain("base-" + UUID.randomUUID())
                 .plan(Plan.base)
                 .status(TenantStatus.active)
+                // GL-9: tenant activo con pago validado -> aplica el tope de 25 (no el de 3 de cuentas nuevas).
+                .paid(true)
                 .build());
         baseTenantId = base.getId();
 

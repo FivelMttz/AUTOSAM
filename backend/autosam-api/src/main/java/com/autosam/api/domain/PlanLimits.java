@@ -16,6 +16,11 @@ public final class PlanLimits {
     public static final int BASE_MAX_ACTIVE_VEHICLES = 25;
     public static final int BASE_MAX_PHOTOS_PER_VEHICLE = 3;
 
+    /** GL-9: mensaje de bloqueo para cuentas sin pago validado (RF-01.4). */
+    public static final String UNPAID_BLOCKED_MESSAGE =
+            "Tu cuenta aún no tiene el pago validado. Valida tu pago para usar la plataforma "
+            + "(cargar inventario y publicar tu tienda).";
+
     private PlanLimits() {}
 
     public static int maxActiveVehicles(Plan plan) {

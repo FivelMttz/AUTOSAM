@@ -43,13 +43,29 @@ public class TenantUserController {
         }
     }
 
-    public record UserUpsert(String email, String name, String password) {}
+    public record UserUpsert(String email, String name, String password, String role) {}
+
+    /** GL-6: rol del usuario. Solo ADMIN (histórico "tenant") o VENDEDOR. */
+    private Role resolveRole(String raw) {
+        if (raw == null || raw.isBlank()) return Role.tenant;
+        switch (raw.trim().toUpperCase()) {
+            case "VENDEDOR": return Role.VENDEDOR;
+            case "ADMIN":
+            case "TENANT": return Role.tenant;
+            default: throw ApiException.badRequest("Rol inválido. Usa ADMIN o VENDEDOR");
+        }
+    }
+
+    private boolean belongsToTenant(User u, UUID tenantId) {
+        return tenantId.equals(u.getTenantId())
+                && (u.getRole() == Role.tenant || u.getRole() == Role.VENDEDOR);
+    }
 
     @GetMapping
     public List<UserView> list(@PathVariable UUID tenantId) {
         assertTenant(tenantId);
         return users.findAll().stream()
-                .filter(u -> tenantId.equals(u.getTenantId()) && u.getRole() == Role.tenant)
+                .filter(u -> belongsToTenant(u, tenantId))
                 .map(UserView::of)
                 .toList();
     }
@@ -67,7 +83,7 @@ public class TenantUserController {
                 .email(email)
                 .name(req.name() != null && !req.name().isBlank() ? req.name().trim() : email)
                 .passwordHash(encoder.encode(req.password()))
-                .role(Role.tenant)
+                .role(resolveRole(req.role()))
                 .tenantId(tenantId)
                 .identityVerified(true)
                 .build();
@@ -79,8 +95,11 @@ public class TenantUserController {
         assertTenant(tenantId);
         User u = users.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("Usuario no encontrado"));
-        if (!tenantId.equals(u.getTenantId()) || u.getRole() != Role.tenant) {
+        if (!belongsToTenant(u, tenantId)) {
             throw ApiException.forbidden("El usuario no pertenece a este tenant");
+        }
+        if (req.role() != null && !req.role().isBlank()) {
+            u.setRole(resolveRole(req.role()));
         }
         String email = normalizeEmail(req.email());
         if (email != null && !email.equals(u.getEmail())) {
@@ -103,7 +122,7 @@ public class TenantUserController {
         assertTenant(tenantId);
         User u = users.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("Usuario no encontrado"));
-        if (!tenantId.equals(u.getTenantId()) || u.getRole() != Role.tenant) {
+        if (!belongsToTenant(u, tenantId)) {
             throw ApiException.forbidden("El usuario no pertenece a este tenant");
         }
         users.delete(u);

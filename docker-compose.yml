@@ -48,7 +48,7 @@ services:
     volumes:
       - uploads:${STORAGE_PATH:-/data/uploads}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"  # GL-3: solo local, detras de Nginx
     networks:
       - autosam
 

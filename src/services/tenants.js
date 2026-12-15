@@ -83,6 +83,8 @@ export function mapTenantToApi(t) {
     plan: t.plan || 'base',
     addons: t.addons || [],
     schemaName: t.schemaName,
+    // GL-8: contraseña del dueño (el backend crea el usuario ADMIN del tenant).
+    ...(t.password ? { password: t.password } : {}),
   }
 }
 
