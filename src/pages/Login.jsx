@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { DEMO_CREDENTIALS } from '../services/auth'
 
 export default function Login() {
-  const { signIn, signInWithGoogle, loading, error } = useAuth()
+  // signInWithGoogle dado de baja junto con el botón de Google.
+  const { signIn, loading, error } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const redirectTo = location.state?.from || null
@@ -111,21 +112,8 @@ export default function Login() {
             </button>
           </form>
 
-          {/* Google (stub) */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 text-[11px] text-secondary uppercase font-bold">
-              <span className="h-px flex-1 bg-outline-variant" /> o <span className="h-px flex-1 bg-outline-variant" />
-            </div>
-            <button
-              type="button"
-              onClick={() => signInWithGoogle('demo')}
-              className="w-full border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface font-semibold py-2.5 rounded-lg transition flex items-center justify-center gap-2"
-            >
-              <span className="material-symbols-outlined text-[20px]">g_translate</span>
-              Continuar con Google
-              <span className="text-[10px] font-mono text-secondary">(demo)</span>
-            </button>
-          </div>
+          {/* Login con Google dado de baja temporalmente (backend: /auth/google no existe).
+              El botón se oculta para que el usuario no pueda interactuar con él. */}
 
           <p className="text-center text-sm text-secondary">
             ¿Aún no tienes tu tienda?{' '}

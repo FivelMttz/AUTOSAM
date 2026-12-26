@@ -8,7 +8,6 @@ import {
   resolveOperationalKey,
   commercialStatusFrom,
 } from '../../utils/internalStatus'
-import { generateAIImage } from '../../services/api'
 
 const EMPTY = {
   type: 'auto',
@@ -55,8 +54,6 @@ export default function VehicleRegister() {
   const editId = params.get('id')
 
   const [form, setForm] = useState(EMPTY)
-  const [aiPrompt, setAiPrompt] = useState('')
-  const [aiBusy, setAiBusy] = useState(false)
   const [saving, setSaving] = useState(false)
   const [loaded, setLoaded] = useState(false)
 
@@ -99,24 +96,6 @@ export default function VehicleRegister() {
   }, [form])
 
   const photos = ['main', 'front', 'rear', 'interior', 'wheels'].filter((k) => form.images[k])
-
-  const runAI = async () => {
-    if (!aiPrompt.trim()) {
-      show('Describe la foto para generarla con IA', 'error')
-      return
-    }
-    setAiBusy(true)
-    try {
-      const res = await generateAIImage({ prompt: aiPrompt, vehicleType: form.type === 'moto' ? 'moto' : 'auto' })
-      const slot = form.images.main ? 'front' : 'main'
-      setImage(slot, res.url)
-      show(`Imagen generada (${slot === 'main' ? 'portada' : slot})`, 'success')
-    } catch {
-      show('No se pudo generar la imagen', 'error')
-    } finally {
-      setAiBusy(false)
-    }
-  }
 
   const submit = async () => {
     if (!form.brand || !form.model) {
@@ -421,26 +400,8 @@ export default function VehicleRegister() {
 
           {/* Multimedia */}
           <Card accent="primary" title="Inspección Multimedia" chip="RF-02 / RF-03">
-            {/* Generación IA */}
-            <div className="flex gap-2">
-              <input
-                value={aiPrompt}
-                onChange={(e) => setAiPrompt(e.target.value)}
-                placeholder="Describe la foto para generarla con IA…"
-                className="flex-1 bg-surface-container-low text-on-surface text-sm px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-container"
-              />
-              <button
-                type="button"
-                onClick={runAI}
-                disabled={aiBusy}
-                className="bg-inverse-surface hover:bg-black text-inverse-on-surface text-xs font-bold px-3 rounded-lg uppercase disabled:opacity-60 flex items-center gap-1 whitespace-nowrap"
-              >
-                <span className={`material-symbols-outlined text-[18px] ${aiBusy ? 'animate-spin' : ''}`}>
-                  {aiBusy ? 'autorenew' : 'auto_awesome'}
-                </span>
-                IA
-              </button>
-            </div>
+            {/* Generación de imagen con IA dada de baja temporalmente (backend: /ai/generate-image no existe).
+                Se oculta el input + botón para que el usuario no pueda interactuar con ellos. */}
 
             {/* Slots de imágenes */}
             <div className="grid grid-cols-3 gap-2.5">

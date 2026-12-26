@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { useToast } from '../../context/ToastContext'
 import { CATEGORIES, STATUSES } from '../../data/seedVehicles'
-import { generateAIImage } from '../../services/api'
 
 const EMPTY = {
   type: 'auto',
@@ -32,29 +31,10 @@ export default function VehicleForm({ initial, onDone, onCancel }) {
   const { addVehicle, editVehicle } = useApp()
   const { show } = useToast()
   const [form, setForm] = useState(() => ({ ...EMPTY, ...(initial || {}) }))
-  const [aiPrompt, setAiPrompt] = useState('')
-  const [aiBusy, setAiBusy] = useState(false)
   const [saving, setSaving] = useState(false)
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
   const setImage = (key, value) => setForm((f) => ({ ...f, images: { ...f.images, [key]: value } }))
-
-  const runAI = async () => {
-    if (!aiPrompt.trim()) {
-      show('Escribe una descripción para generar la imagen', 'error')
-      return
-    }
-    setAiBusy(true)
-    try {
-      const res = await generateAIImage({ prompt: aiPrompt, vehicleType: form.type })
-      setImage('main', res.url)
-      show('Imagen generada por IA (simulada localmente)', 'success')
-    } catch {
-      show('No se pudo generar la imagen', 'error')
-    } finally {
-      setAiBusy(false)
-    }
-  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -187,23 +167,8 @@ export default function VehicleForm({ initial, onDone, onCancel }) {
           <span className="text-[10px] text-neutral-600">RF-04 · Generación asistida por IA</span>
         </div>
 
-        <div className="flex gap-2">
-          <input
-            value={aiPrompt}
-            onChange={(e) => setAiPrompt(e.target.value)}
-            placeholder="Describe la foto: 'Porsche 911 targa rojo, tres cuartos frontal, taller'"
-            className="input-field flex-1"
-          />
-          <button
-            type="button"
-            onClick={runAI}
-            disabled={aiBusy}
-            className="bg-neutral-900 hover:bg-black text-badge font-bold px-3 rounded uppercase whitespace-nowrap disabled:opacity-60"
-          >
-            <i className={`fa-solid ${aiBusy ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'} mr-1`} />
-            {aiBusy ? 'Generando…' : 'Generar IA'}
-          </button>
-        </div>
+        {/* Generación de imagen con IA dada de baja temporalmente (backend: /ai/generate-image no existe).
+            Se oculta el input + botón para que el usuario no pueda interactuar con ellos. */}
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {Object.keys(form.images).map((key) => (
