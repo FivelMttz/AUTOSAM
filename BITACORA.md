@@ -163,3 +163,30 @@
 - **Decisiones técnicas y cumplimiento de reglas:** ...
 - **Verificación y pruebas:** ...
 -->
+
+### 2026-12-18 — Baja de IA/Google + OTP persistente y SecureRandom
+- **Alcance:** dado de baja (oculto al usuario) el generador de imágenes IA y el login con Google; OTP con persistencia en BD y generación segura.
+- **Archivos modificados / creados:**
+  - `backend/.../controller/AiController.java` — **ELIMINADO** (endpoint `POST /ai/generate-image` ya no existe → 404).
+  - `backend/.../auth/AuthController.java` — eliminado `POST /auth/google`.
+  - `backend/.../auth/AuthDtos.java` — eliminado `GoogleRequest`.
+  - `backend/.../auth/AuthService.java` — eliminado `google()`; OTP ahora con `OtpCodeRepository` (persistente), `SecureRandom`, hash SHA-256 del código, expiración 5 min, máx 5 intentos, no reutilización, comparación en tiempo constante.
+  - `backend/.../domain/OtpCode.java` (NUEVO) — entidad `otp_codes`.
+  - `backend/.../repository/OtpCodeRepository.java` (NUEVO).
+  - `backend/.../db/migration/V3__otp_codes.sql` (NUEVO) — tabla `otp_codes` (aditiva).
+  - `backend/.../auth/OtpPersistenceTest.java` (NUEVO) — 5 pruebas.
+- **Migraciones Flyway:** `V3__otp_codes.sql`.
+- **Decisiones técnicas:** OTP ya no vive en memoria (sobrevive redeploy); código nunca se guarda ni se responde en claro; se usa `SecureRandom` y SHA-256. Pendiente el envío real (Twilio/WhatsApp) — hoy solo log de demo.
+- **Verificación:** `./mvnw test` → BUILD SUCCESS (19 tests, 5 nuevos OTP). `./mvnw compile` OK. Flyway valida V1+V2+V3.
+- **Nota:** el frontend aún muestra el botón de Google y la caja de "Generar IA" (son archivos existentes de `src/`). Queda pendiente el bloque de frontend para ocultarlos (regla de preservación del frontend).
+
+
+### 2026-12-19 — Frontend: ocultar botones de Google e IA (baja temporal)
+- **Motivo:** el backend ya no expone `/auth/google` ni `/ai/generate-image` (404); la UI aún los mostraba.
+- **Archivos modificados (mínimo y acotado a `src/`):**
+  - `src/pages/Login.jsx` — quitado el bloque/botón "Continuar con Google"; retirado `signInWithGoogle` del destructuring de `useAuth()`.
+  - `src/pages/admin/VehicleForm.jsx` — quitado input + botón "Generar IA"; retirados import `generateAIImage`, estados `aiPrompt/aiBusy` y handler `runAI`.
+  - `src/pages/admin/VehicleRegister.jsx` — quitado input + botón "IA"; retirados import `generateAIImage`, estados `aiPrompt/aiBusy` y handler `runAI`.
+- **No se tocó:** `AuthContext.jsx`, `services/*`, rutas ni estilos globales (los inputs de URL de imágenes se mantienen: `setImage` sigue en uso).
+- **Alcance de la baja:** solo se ocultó la UI; el comportamiento de edición de imágenes por URL permanece.
+- **Verificación:** `npm run build` → OK (79 módulos, sin errores). `git diff --stat HEAD -- src/` = 3 archivos (8 inserciones / 94 eliminaciones). Sin referencias visibles a Google/IA en `src/pages/`.
