@@ -8,7 +8,7 @@ public class AuthDtos {
             @Email @NotBlank String email,
             @NotBlank String password) {}
 
-    public record GoogleRequest(@NotBlank String credential) {}
+    // El DTO GoogleRequest fue dado de baja junto con el login con Google.
 
     public record OtpSendRequest(@NotBlank String phone) {}
     public record OtpVerifyRequest(@NotBlank String phone, @NotBlank String code) {}

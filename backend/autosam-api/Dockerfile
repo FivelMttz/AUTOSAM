@@ -22,6 +22,11 @@ RUN ./mvnw -B -q clean package -DskipTests
 FROM eclipse-temurin:21-jre AS runtime
 WORKDIR /app
 
+# wget para el HEALTHCHECK (la imagen JRE de Temurin no lo trae por defecto).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends wget \
+    && rm -rf /var/lib/apt/lists/*
+
 # Usuario sin privilegios
 RUN groupadd --system app && useradd --system --gid app app
 
@@ -42,3 +47,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD wget -qO- http://localhost:8080/actuator/health || exit 1
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+

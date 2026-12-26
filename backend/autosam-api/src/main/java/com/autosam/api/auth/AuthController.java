@@ -18,10 +18,8 @@ public class AuthController {
         return service.login(req);
     }
 
-    @PostMapping("/google")
-    public AuthDtos.AuthResponse google(@Valid @RequestBody AuthDtos.GoogleRequest req) {
-        return service.google(req);
-    }
+    // NOTA: el login con Google (/auth/google) fue dado de baja temporalmente.
+    // No se expone el endpoint para que el cliente no pueda interactuar con él.
 
     @PostMapping("/otp/send")
     public AuthDtos.OtpSendResponse send(@Valid @RequestBody AuthDtos.OtpSendRequest req) {
